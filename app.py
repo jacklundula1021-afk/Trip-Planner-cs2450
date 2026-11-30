@@ -1,66 +1,42 @@
-from flask import Flask, redirect, render_template, url_for
+import os
+
+from flask import Flask, redirect, url_for
+
+from controllers.activity_controller import activity_controller
+from models.data.ActivityRepository import ActivityRepository
 
 
-app = Flask(
-    __name__,
-    template_folder="views/templates",
-    static_folder="views/static",
-)
-
-DEMO_ACTIVITIES = [
-    {
-        "name": "Visit Golden Gate Bridge",
-        "location": "Golden Gate Bridge",
-        "startTime": "Nov 24, 7:00 PM",
-        "estimatedCost": "25.00",
-        "participantCount": 3,
-    }
-]
-
-DEMO_LOCATIONS = [
-    {
-        "name": "Golden Gate Bridge",
-        "location": "Golden Gate Bridge",
-        "latitude": 37.8199,
-        "longitude": -122.4783,
-    }
-]
-
-DEMO_MEMBERS = [
-    {"membershipId": 101, "displayName": "Alex Morgan"},
-    {"membershipId": 102, "displayName": "Jamie Chen"},
-    {"membershipId": 103, "displayName": "Taylor Rivera"},
-]
-
-
-@app.route("/")
-def home():
-    return redirect(url_for("activities", trip_id=1))
-
-
-@app.route("/trips/<int:trip_id>/activities")
-def activities(trip_id):
-    return render_template(
-        "activities.html",
-        trip_id=trip_id,
-        show_nav=True,
-        active_tab="activities",
-        activities=DEMO_ACTIVITIES,
-        map_locations=DEMO_LOCATIONS,
+def create_app(test_config: dict | None = None) -> Flask:
+    app = Flask(
+        __name__,
+        template_folder="views/templates",
+        static_folder="views/static",
+        instance_relative_config=True,
     )
-
-
-@app.route("/trips/<int:trip_id>/activities/add")
-def add_activity(trip_id):
-    return render_template(
-        "form_template.html",
-        trip_id=trip_id,
-        show_nav=True,
-        active_tab="activities",
-        form_action=url_for("add_activity", trip_id=trip_id),
-        trip_members=DEMO_MEMBERS,
-        map_locations=DEMO_LOCATIONS,
+    app.config.from_mapping(
+        DATABASE=os.environ.get(
+            "TRIP_PLANNER_DATABASE",
+            os.path.join(app.instance_path, "trip_planner.sqlite3"),
+        ),
+        TEST_USER_MEMBERSHIP_ID=101,
     )
+    if test_config:
+        app.config.update(test_config)
+
+    os.makedirs(app.instance_path, exist_ok=True)
+    repository = ActivityRepository(app.config["DATABASE"])
+    repository.initialize_schema()
+    app.extensions["activity_repository"] = repository
+    app.register_blueprint(activity_controller)
+
+    @app.route("/")
+    def home():
+        return redirect(url_for("activity.activities", trip_id=1))
+
+    return app
+
+
+app = create_app()
 
 
 if __name__ == "__main__":

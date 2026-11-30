@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 
+{% set form_values = form_values|default({}) %}
+{% set selected_member_ids = selected_member_ids|default([]) %}
+
 {% if trip_id is defined %}
   {% set show_nav = show_nav|default(true) %}
   {% set active_tab = active_tab|default("activities") %}
@@ -51,6 +54,10 @@
       <p class="form-subtitle">Add the details so everyone knows where to be and when.</p>
     </div>
 
+    {% if error_message %}
+      <div class="alert alert-warning activity-form-error" role="alert">{{ error_message }}</div>
+    {% endif %}
+
     <form
       class="trip-form"
       method="post"
@@ -89,7 +96,8 @@
                         type="checkbox"
                         name="participants"
                         value="{{ member.membershipId }}"
-                        data-member-name="{{ member_display_name }}">
+                        data-member-name="{{ member_display_name }}"
+                        {% if member.membershipId|string in selected_member_ids %}checked{% endif %}>
                       <span>{{ member_display_name }}</span>
                     </label>
                   {% else %}
@@ -114,7 +122,7 @@
                   id="activity-location"
                   name="{{ field.name|default('location') }}"
                   type="search"
-                  value="{{ field.value|default('') }}"
+                value="{{ form_values.get(field.name|default('location'), field.value|default('')) }}"
                   placeholder="{{ field.placeholder|default('Search a place or click the map') }}"
                   autocomplete="off"
                   required>
@@ -141,7 +149,7 @@
                 id="field-{{ field.name }}"
                 name="{{ field.name }}"
                 rows="4"
-                placeholder="{{ field.placeholder|default('') }}">{{ field.value|default('') }}</textarea>
+                placeholder="{{ field.placeholder|default('') }}">{{ form_values.get(field.name, field.value|default('')) }}</textarea>
               {% if field.name == 'description' %}
                 <p class="field-help">Description is part of this UI preview only; the UML Activity model has no description attribute.</p>
               {% endif %}
@@ -152,7 +160,7 @@
                 id="field-{{ field.name }}"
                 name="{{ field.name }}"
                 type="{{ field.type|default('text') }}"
-                value="{{ field.value|default('') }}"
+                value="{{ form_values.get(field.name, field.value|default('')) }}"
                 placeholder="{{ field.placeholder|default('') }}"
                 {% if field.type|default('') == 'number' %}min="{{ field.min|default(0) }}" step="{{ field.step|default('0.01') }}"{% endif %}
                 {% if field.required|default(true) %}required{% endif %}>
@@ -162,7 +170,11 @@
       </div>
 
       <div class="form-submit-area">
-        <p class="ui-only-note">UI preview only. Activity details and participant selections are not saved yet.</p>
+        {% if ui_only|default(true) %}
+          <p class="ui-only-note">UI preview only. Activity details and participant selections are not saved yet.</p>
+        {% else %}
+          <p class="ui-only-note">Description is preview-only; activity details and selected participants will be saved.</p>
+        {% endif %}
         <div class="form-submit-status" id="form-submit-status" role="status" aria-live="polite"></div>
         <button class="form-submit-button" type="submit">
           <span>{{ submit_label|default("Add Activity") }}</span>

@@ -95,7 +95,15 @@
               <div class="activity-card-meta">
                 <span>
                   <i class="bi bi-clock" aria-hidden="true"></i>
-                  {% if activity.startTime is defined %}{{ activity.startTime }}{% else %}Time not set{% endif %}
+                  {% if activity.startTime is defined %}
+                    {% if activity.startTime.strftime is defined %}
+                      {{ activity.startTime.strftime("%b %d, %I:%M %p") }}
+                    {% else %}
+                      {{ activity.startTime }}
+                    {% endif %}
+                  {% else %}
+                    Time not set
+                  {% endif %}
                 </span>
                 <span class="activity-cost">
                   {% if activity.estimatedCost is defined %}${{ activity.estimatedCost }}{% else %}Cost TBD{% endif %}
