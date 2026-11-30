@@ -41,6 +41,18 @@ def _repository() -> ActivityRepository:
     return current_app.extensions["activity_repository"]
 
 
+def _is_trip_organizer(trip_id: int) -> bool:
+    test_member = _repository().get_trip_member(
+        trip_id,
+        current_app.config["TEST_USER_MEMBERSHIP_ID"],
+    )
+    return (
+        test_member is not None
+        and test_member.canEditTrip()
+        and test_member.role.casefold() == "organizer"
+    )
+
+
 def _render_activity_form(
     trip_id: int,
     trip_members: list,
@@ -80,6 +92,7 @@ def activities(trip_id: int):
         active_tab="activities",
         activities=trip.activities,
         map_locations=DEMO_LOCATIONS,
+        can_delete_activities=_is_trip_organizer(trip_id),
     )
 
 
@@ -97,15 +110,7 @@ def add_activity(trip_id: int):
     if request.method == "GET":
         return _render_activity_form(trip_id, trip_members)
 
-    test_member = repository.get_trip_member(
-        trip_id,
-        current_app.config["TEST_USER_MEMBERSHIP_ID"],
-    )
-    if (
-        test_member is None
-        or not test_member.canEditTrip()
-        or test_member.role.casefold() != "organizer"
-    ):
+    if not _is_trip_organizer(trip_id):
         abort(403, description="Only the trip organizer can add activities.")
 
     form_values = {
@@ -216,4 +221,34 @@ def add_activity(trip_id: int):
             )
 
     repository.save_activity(trip_id, activity)
+    return redirect(url_for("activity.activities", trip_id=trip_id))
+
+
+@activity_controller.route(
+    "/trips/<int:trip_id>/activities/<int:activity_id>/delete",
+    methods=["POST"],
+)
+def delete_activity(trip_id: int, activity_id: int):
+    repository = _repository()
+    trip = repository.get_trip(trip_id)
+    if trip is None:
+        abort(404)
+    if not _is_trip_organizer(trip_id):
+        abort(403, description="Only the trip organizer can delete activities.")
+
+    activity = next(
+        (item for item in trip.activities if item.activityId == activity_id),
+        None,
+    )
+    if activity is None:
+        abort(404)
+
+    activity.cancel()
+    if not repository.update_activity_status(
+        trip_id,
+        activity_id,
+        activity.status,
+    ):
+        abort(404)
+
     return redirect(url_for("activity.activities", trip_id=trip_id))

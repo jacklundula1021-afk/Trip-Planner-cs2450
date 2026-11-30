@@ -211,6 +211,23 @@ class ActivityRepository:
             )
         return activity.activityId
 
+    def update_activity_status(
+        self,
+        trip_id: int,
+        activity_id: int,
+        status: str,
+    ) -> bool:
+        with self._connection() as connection:
+            cursor = connection.execute(
+                """
+                UPDATE activities
+                SET status = ?
+                WHERE trip_id = ? AND activity_id = ?
+                """,
+                (status, trip_id, activity_id),
+            )
+        return cursor.rowcount == 1
+
     @staticmethod
     def _trip_member_from_row(row: sqlite3.Row) -> TripMember:
         user = User(

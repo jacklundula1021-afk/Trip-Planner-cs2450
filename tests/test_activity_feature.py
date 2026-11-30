@@ -46,6 +46,8 @@ class ActivityFeatureTests(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn(b"Museum visit", page.data)
         self.assertIn(b'aria-label="1 participants"', page.data)
+        rendered_text = " ".join(page.get_data(as_text=True).split())
+        self.assertIn("Jul 04, 10:00 AM - 12:00 PM", rendered_text)
 
         repository = self.app.extensions["activity_repository"]
         activities = repository.get_activities(1)
@@ -94,6 +96,50 @@ class ActivityFeatureTests(unittest.TestCase):
         activity = self.app.extensions["activity_repository"].get_activities(1)[0]
         self.assertEqual(activity.startTime.date(), activity.endTime.date())
         self.assertEqual(activity.participants, [])
+
+    def test_activity_card_shows_both_dates_for_a_multiday_activity(self) -> None:
+        response = self.client.post(
+            "/trips/1/activities/add",
+            data=self.valid_form(
+                end_date="2030-07-05",
+                start_time="22:00",
+                end_time="01:00",
+            ),
+        )
+
+        page = self.client.get(response.headers["Location"])
+        rendered_text = " ".join(page.get_data(as_text=True).split())
+        self.assertIn("Jul 04, 10:00 PM - Jul 05, 01:00 AM", rendered_text)
+
+    def test_only_organizer_can_delete_an_activity(self) -> None:
+        create_response = self.client.post(
+            "/trips/1/activities/add",
+            data=self.valid_form(),
+        )
+        self.assertEqual(create_response.status_code, 302)
+        activity = self.app.extensions["activity_repository"].get_activities(1)[0]
+        delete_url = f"/trips/1/activities/{activity.activityId}/delete"
+
+        organizer_page = self.client.get("/trips/1/activities")
+        self.assertIn(b"activity-delete-button", organizer_page.data)
+
+        self.app.config["TEST_USER_MEMBERSHIP_ID"] = 102
+        participant_page = self.client.get("/trips/1/activities")
+        self.assertNotIn(b"activity-delete-button", participant_page.data)
+        denied_response = self.client.post(delete_url)
+        self.assertEqual(denied_response.status_code, 403)
+        self.assertEqual(
+            len(self.app.extensions["activity_repository"].get_activities(1)),
+            1,
+        )
+
+        self.app.config["TEST_USER_MEMBERSHIP_ID"] = 101
+        delete_response = self.client.post(delete_url)
+        self.assertEqual(delete_response.status_code, 302)
+        self.assertEqual(
+            self.app.extensions["activity_repository"].get_activities(1),
+            [],
+        )
 
 
 if __name__ == "__main__":

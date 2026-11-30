@@ -96,7 +96,19 @@
                 <span>
                   <i class="bi bi-clock" aria-hidden="true"></i>
                   {% if activity.startTime is defined %}
-                    {% if activity.startTime.strftime is defined %}
+                    {% if activity.endTime is defined and activity.endTime %}
+                      {% if activity.startTime.strftime is defined and activity.endTime.strftime is defined %}
+                        {{ activity.startTime.strftime("%b %d, %I:%M %p") }}
+                        -
+                        {% if activity.startTime.date() == activity.endTime.date() %}
+                          {{ activity.endTime.strftime("%I:%M %p") }}
+                        {% else %}
+                          {{ activity.endTime.strftime("%b %d, %I:%M %p") }}
+                        {% endif %}
+                      {% else %}
+                        {{ activity.startTime }} - {{ activity.endTime }}
+                      {% endif %}
+                    {% elif activity.startTime.strftime is defined %}
                       {{ activity.startTime.strftime("%b %d, %I:%M %p") }}
                     {% else %}
                       {{ activity.startTime }}
@@ -113,7 +125,23 @@
                 </span>
               </div>
             </div>
-            <i class="bi bi-chevron-right activity-chevron" aria-hidden="true"></i>
+            <div class="activity-card-actions">
+              {% if can_delete_activities|default(false) %}
+                <form
+                  class="activity-delete-form"
+                  method="post"
+                  action="{{ url_for('activity.delete_activity', trip_id=trip_id, activity_id=activity.activityId) }}">
+                  <button
+                    class="activity-delete-button"
+                    type="submit"
+                    aria-label="Delete {{ activity.name|default('activity') }}"
+                    title="Delete activity">
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                  </button>
+                </form>
+              {% endif %}
+              <i class="bi bi-chevron-right activity-chevron" aria-hidden="true"></i>
+            </div>
           </article>
         {% endfor %}
       </div>

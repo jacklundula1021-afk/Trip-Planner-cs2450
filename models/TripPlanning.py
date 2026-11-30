@@ -45,6 +45,9 @@ class Activity:
         if not self.status:
             self.status = "scheduled"
 
+    def cancel(self) -> None:
+        self.status = "cancelled"
+
 
 class Trip:
     def __init__(
