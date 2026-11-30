@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Wallet · Trip Planner{% endblock %}
+
+{% block content %}
+  <section class="wallet-page">
+    <div class="wallet-hero" aria-hidden="true">
+      <svg viewBox="0 0 430 170" preserveAspectRatio="none">
+        <rect width="430" height="170" fill="#dff5ff"></rect>
+        <path d="M0 104 C70 46 112 133 182 91 C250 48 294 118 352 82 C386 61 410 70 430 85 V170 H0 Z" fill="#b9dd61"></path>
+        <path d="M0 119 C54 69 98 144 159 111 C220 78 271 148 330 105 C373 75 405 91 430 106 V170 H0 Z" fill="#82a900"></path>
+      </svg>
+    </div>
+
+    <header class="wallet-heading">
+      <div>
+        <p class="eyebrow">YOUR TRIP · DEMO OVERVIEW</p>
+        <h1 class="page-title">Wallet</h1>
+      </div>
+      <span class="wallet-currency"><i class="bi bi-currency-dollar" aria-hidden="true"></i> USD</span>
+    </header>
+
+    <div class="wallet-grid" aria-label="Trip budget overview">
+      <article class="wallet-card wallet-card-flight">
+        <div class="wallet-card-topline">
+          <span class="wallet-card-label">Flight ticket</span>
+          <span class="wallet-card-icon"><i class="bi bi-airplane-fill" aria-hidden="true"></i></span>
+        </div>
+        <p class="wallet-card-amount">${{ wallet.flight_cost }}</p>
+        <p class="wallet-card-detail">Estimated flight cost</p>
+      </article>
+
+      <article class="wallet-card wallet-card-hotel">
+        <div class="wallet-card-topline">
+          <span class="wallet-card-label">Hotel</span>
+          <span class="wallet-card-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span>
+        </div>
+        <p class="wallet-card-amount">${{ wallet.hotel_cost }}</p>
+        <p class="wallet-card-detail">Estimated stay</p>
+      </article>
+
+      <article class="wallet-card wallet-card-remaining">
+        <div class="wallet-card-topline">
+          <span class="wallet-card-icon"><i class="bi bi-piggy-bank-fill" aria-hidden="true"></i></span>
+          <span class="wallet-card-label">Money left</span>
+        </div>
+        <p class="wallet-card-amount">${{ wallet.money_left }}</p>
+        <p class="wallet-card-detail">Available in your trip budget</p>
+        <span class="wallet-card-status"><i class="bi bi-arrow-up-right" aria-hidden="true"></i> Remaining</span>
+      </article>
+
+      <article class="wallet-card wallet-card-budget">
+        <div class="wallet-budget-heading">
+          <div>
+            <p class="wallet-card-label">Total budget</p>
+            <p class="wallet-card-amount">${{ wallet.budget }}</p>
+          </div>
+          <span class="wallet-budget-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
+        </div>
+        <div class="wallet-budget-progress" role="progressbar"
+             aria-label="Estimated budget used"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="{{ wallet.spent_percentage }}">
+          <span style="width: {{ wallet.spent_percentage }}%"></span>
+        </div>
+        <div class="wallet-budget-summary">
+          <span>${{ wallet.spent }} estimated spent</span>
+          <span>{{ wallet.spent_percentage }}%</span>
+        </div>
+      </article>
+    </div>
+
+    <p class="wallet-preview-note">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      Sample wallet figures for the UI preview; financial data is not connected yet.
+    </p>
+  </section>
+{% endblock %}
