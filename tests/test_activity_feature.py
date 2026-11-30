@@ -152,7 +152,27 @@ class ActivityFeatureTests(unittest.TestCase):
         self.assertEqual(len(activities), 1)
 
     def test_non_organizer_cannot_save_an_activity(self) -> None:
+        organizer_page = self.client.get("/trips/1/activities")
+        self.assertIn(b'href="/trips/1/activities/add"', organizer_page.data)
+        self.assertNotIn(b"add-activity-button-denied", organizer_page.data)
+        self.assertEqual(
+            self.client.get("/trips/1/activities/add").status_code,
+            200,
+        )
+
         self.app.config["TEST_USER_MEMBERSHIP_ID"] = 102
+
+        activities_page = self.client.get("/trips/1/activities")
+        self.assertEqual(activities_page.status_code, 200)
+        self.assertIn(b"add-activity-button-denied", activities_page.data)
+        self.assertIn(b'aria-disabled="true"', activities_page.data)
+        self.assertIn(
+            b"Only organizers can modify the trip.",
+            activities_page.data,
+        )
+
+        form_page = self.client.get("/trips/1/activities/add")
+        self.assertEqual(form_page.status_code, 403)
 
         response = self.client.post(
             "/trips/1/activities/add",
@@ -164,6 +184,25 @@ class ActivityFeatureTests(unittest.TestCase):
             self.app.extensions["activity_repository"].get_activities(1),
             [],
         )
+
+    def test_demo_user_can_be_selected_from_the_environment(self) -> None:
+        with patch.dict(
+            os.environ,
+            {"TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID": "102"},
+        ):
+            app = create_app(
+                {
+                    "TESTING": True,
+                    "DATABASE": os.path.join(
+                        self.temporary_directory.name,
+                        "participant.sqlite3",
+                    ),
+                }
+            )
+
+        self.assertEqual(app.config["TEST_USER_MEMBERSHIP_ID"], 102)
+        response = app.test_client().get("/trips/1/activities")
+        self.assertIn(b"add-activity-button-denied", response.data)
 
     def test_blank_end_date_defaults_to_start_date(self) -> None:
         response = self.client.post(

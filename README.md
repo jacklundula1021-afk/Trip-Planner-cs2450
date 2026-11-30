@@ -55,6 +55,15 @@ python -m flask --app app run --debug
 
 Activity descriptions are currently preview-only and are not persisted. Authentication is not implemented; the app uses a temporary server-side demo user for organizer permission checks. The sample trip is trip `1`, with membership `101` as organizer and memberships `102` and `103` as participants.
 
+The demo user is the organizer by default. To preview the participant experience, set the membership ID before starting the app:
+
+```powershell
+$env:TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID = "102"
+python -m flask --app app run --debug
+```
+
+Restart the app without that environment variable to return to the default organizer.
+
 The Wallet, Expenses, and Finance navigation tabs are visual placeholders and are not implemented yet.
 
 ## Location search and external services

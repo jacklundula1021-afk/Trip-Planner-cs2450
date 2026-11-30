@@ -333,6 +333,29 @@ body {
   font-size: 0.84rem;
 }
 
+.add-activity-button-denied,
+.add-activity-button-denied:hover,
+.add-activity-button-denied:focus-visible {
+  background: #9ca3af;
+  color: #fff;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.activity-permission-message {
+  margin: -5px 2px 14px;
+  padding: 10px 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 0.84rem;
+}
+
+.activity-permission-message[hidden] {
+  display: none;
+}
+
 .activity-list {
   display: grid;
   gap: 11px;

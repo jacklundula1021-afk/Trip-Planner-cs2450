@@ -81,6 +81,7 @@ def activities(trip_id: int):
     trip = repository.get_trip(trip_id)
     if trip is None:
         abort(404)
+    can_modify_trip = _is_trip_organizer(trip_id)
 
     return render_template(
         "activities.html",
@@ -89,7 +90,8 @@ def activities(trip_id: int):
         active_tab="activities",
         activities=trip.activities,
         map_locations=repository.get_activity_locations(trip_id),
-        can_delete_activities=_is_trip_organizer(trip_id),
+        can_add_activities=can_modify_trip,
+        can_delete_activities=can_modify_trip,
     )
 
 
@@ -145,12 +147,12 @@ def add_activity(trip_id: int):
     if trip is None:
         abort(404)
 
+    if not _is_trip_organizer(trip_id):
+        abort(403, description="Only the trip organizer can modify this trip.")
+
     trip_members = repository.get_trip_members(trip_id)
     if request.method == "GET":
         return _render_activity_form(trip_id, trip_members)
-
-    if not _is_trip_organizer(trip_id):
-        abort(403, description="Only the trip organizer can add activities.")
 
     form_values = {
         name: request.form.get(name, "").strip()

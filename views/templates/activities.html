@@ -80,13 +80,28 @@
         <p class="eyebrow">THE PLAN</p>
         <h2 class="section-title">Itinerary</h2>
       </div>
-      <a
-        class="primary-button add-activity-button"
-        href="{% if trip_id is defined %}/trips/{{ trip_id }}/activities/add{% else %}#add-activity-form{% endif %}">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i>
-        <span>Add Activity</span>
-      </a>
+      {% if can_add_activities|default(true) %}
+        <a
+          class="primary-button add-activity-button"
+          href="{% if trip_id is defined %}/trips/{{ trip_id }}/activities/add{% else %}#add-activity-form{% endif %}">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          <span>Add Activity</span>
+        </a>
+      {% else %}
+        <button
+          class="primary-button add-activity-button add-activity-button-denied"
+          type="button"
+          aria-disabled="true"
+          aria-controls="activity-permission-message"
+          data-permission-message="Only organizers can modify the trip.">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          <span>Add Activity</span>
+        </button>
+      {% endif %}
     </div>
+    {% if not can_add_activities|default(true) %}
+      <p class="activity-permission-message" id="activity-permission-message" role="status" aria-live="polite" hidden></p>
+    {% endif %}
 
     {% if activities_for_day %}
       <div class="activity-list">
@@ -168,4 +183,5 @@
 
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/activities_map.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/activity_permissions.js') }}"></script>
 {% endblock %}
