@@ -18,7 +18,9 @@ def create_app(test_config: dict | None = None) -> Flask:
             "TRIP_PLANNER_DATABASE",
             os.path.join(app.instance_path, "trip_planner.sqlite3"),
         ),
-        TEST_USER_MEMBERSHIP_ID=101,
+        TEST_USER_MEMBERSHIP_ID=int(
+            os.environ.get("TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID", "101")
+        ),
     )
     if test_config:
         app.config.update(test_config)
