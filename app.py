@@ -3,6 +3,7 @@ import os
 from flask import Flask, redirect, url_for
 
 from controllers.activity_controller import activity_controller
+from controllers.wallet_controller import wallet_controller
 from models.data.ActivityRepository import ActivityRepository
 
 
@@ -30,6 +31,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     repository.initialize_schema()
     app.extensions["activity_repository"] = repository
     app.register_blueprint(activity_controller)
+    app.register_blueprint(wallet_controller)
 
     @app.route("/")
     def home():

@@ -171,6 +171,216 @@ body {
   font-weight: 700;
 }
 
+.wallet-page {
+  padding-bottom: 16px;
+}
+
+.wallet-hero {
+  height: 142px;
+  margin: -22px -18px 20px;
+  overflow: hidden;
+  border-radius: 0 0 26px 26px;
+  background: #dff5ff;
+}
+
+.wallet-hero svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wallet-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 18px;
+}
+
+.wallet-currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #fff;
+  color: #4b5563;
+  font-size: 0.76rem;
+  font-weight: 750;
+}
+
+.wallet-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(118px, 0.75fr);
+  grid-template-rows: repeat(2, minmax(124px, auto)) minmax(142px, auto);
+  gap: 12px;
+}
+
+.wallet-card {
+  min-width: 0;
+  padding: 17px;
+  overflow: hidden;
+  border-radius: 25px;
+  background: var(--trip-coral);
+  color: var(--trip-ink);
+  box-shadow: 0 8px 20px rgb(34 40 49 / 7%);
+}
+
+.wallet-card-flight {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.wallet-card-hotel {
+  grid-column: 1;
+  grid-row: 2;
+  background: #ff8580;
+}
+
+.wallet-card-remaining {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 14px;
+  background: #17191d;
+  color: #fff;
+}
+
+.wallet-card-budget {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  background: #fff;
+}
+
+.wallet-card-topline,
+.wallet-budget-heading,
+.wallet-budget-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wallet-card-label {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.wallet-card-icon,
+.wallet-budget-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 54%);
+  font-size: 1rem;
+}
+
+.wallet-card-amount {
+  margin: 10px 0 1px;
+  font-size: clamp(1.35rem, 6vw, 1.8rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.wallet-card-detail {
+  margin: 5px 0 0;
+  color: rgb(16 17 20 / 70%);
+  font-size: 0.72rem;
+}
+
+.wallet-card-remaining .wallet-card-label {
+  max-width: 76px;
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+
+.wallet-card-remaining .wallet-card-icon {
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+
+.wallet-card-remaining .wallet-card-amount {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.2rem, 5vw, 1.55rem);
+}
+
+.wallet-card-remaining .wallet-card-detail {
+  color: rgb(255 255 255 / 68%);
+}
+
+.wallet-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.wallet-budget-heading {
+  align-items: flex-start;
+}
+
+.wallet-budget-heading .wallet-card-amount {
+  margin-top: 5px;
+}
+
+.wallet-budget-icon {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  background: #fff0ef;
+  color: var(--trip-coral-dark);
+  font-size: 1.2rem;
+}
+
+.wallet-budget-progress {
+  height: 9px;
+  margin-top: 17px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eceef1;
+}
+
+.wallet-budget-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--trip-coral-dark);
+}
+
+.wallet-budget-summary {
+  margin-top: 8px;
+  color: var(--trip-muted);
+  font-size: 0.72rem;
+}
+
+.wallet-preview-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 14px 3px 0;
+  color: var(--trip-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.wallet-preview-note i {
+  flex: 0 0 auto;
+  color: var(--trip-coral-dark);
+}
+
 .activities-map-card {
   position: relative;
   overflow: hidden;
@@ -799,6 +1009,19 @@ body {
 
   .form-field-half {
     grid-column: 1 / -1;
+  }
+
+  .wallet-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(110px, 0.85fr);
+    gap: 9px;
+  }
+
+  .wallet-card {
+    padding: 14px 12px;
+  }
+
+  .wallet-card-remaining .wallet-card-amount {
+    font-size: 1.1rem;
   }
 
   .page-title {

@@ -64,7 +64,7 @@ python -m flask --app app run --debug
 
 Restart the app without that environment variable to return to the default organizer.
 
-The Wallet, Expenses, and Finance navigation tabs are visual placeholders and are not implemented yet.
+The Wallet screen is a UI preview with sample budget figures; it is not connected to financial data yet. Expenses and Finance are still visual placeholders.
 
 ## Location search and external services
 
