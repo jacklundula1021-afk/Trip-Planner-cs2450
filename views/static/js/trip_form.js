@@ -1,4 +1,28 @@
 (() => {
+  const startDateInput = document.querySelector("[name='start_date']");
+  const endDateInput = document.querySelector("[name='end_date']");
+
+  if (startDateInput && endDateInput) {
+    let endDateChangedByUser =
+      Boolean(endDateInput.value) && endDateInput.value !== startDateInput.value;
+
+    const defaultEndDateToStartDate = () => {
+      if (!endDateChangedByUser && startDateInput.value) {
+        endDateInput.value = startDateInput.value;
+      }
+    };
+
+    startDateInput.addEventListener("input", defaultEndDateToStartDate);
+    startDateInput.addEventListener("change", defaultEndDateToStartDate);
+    endDateInput.addEventListener("input", () => {
+      endDateChangedByUser = true;
+    });
+    endDateInput.addEventListener("change", () => {
+      endDateChangedByUser = true;
+    });
+    defaultEndDateToStartDate();
+  }
+
   const participantCheckboxes = document.querySelectorAll(".participant-checkbox");
   const selectedParticipants = document.getElementById("selected-participants");
   const participantToggleLabel = document.getElementById("participant-toggle-label");

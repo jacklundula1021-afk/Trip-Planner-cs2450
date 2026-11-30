@@ -13,10 +13,9 @@
   {"name": "location", "label": "Location", "type": "location", "width": "full", "placeholder": "Search a place or click the map"},
   {"name": "start_date", "label": "Start date", "type": "date", "width": "half"},
   {"name": "start_time", "label": "Start time", "type": "time", "width": "half"},
-  {"name": "end_date", "label": "End date", "type": "date", "width": "half"},
+  {"name": "end_date", "label": "End date (optional)", "type": "date", "width": "half", "required": false},
   {"name": "end_time", "label": "End time", "type": "time", "width": "half"},
   {"name": "estimatedCost", "label": "Estimated cost", "type": "number", "width": "full", "placeholder": "0.00"},
-  {"name": "expected_participant_count", "label": "Expected number of participants", "type": "number", "width": "full", "placeholder": "e.g. 4", "min": 1, "step": 1},
   {"name": "description", "label": "Description", "type": "textarea", "width": "full", "placeholder": "Add a few details about this activity"},
   {"name": "participants", "label": "Participants", "type": "participants", "width": "full"}
 ], true) %}
@@ -164,6 +163,9 @@
                 placeholder="{{ field.placeholder|default('') }}"
                 {% if field.type|default('') == 'number' %}min="{{ field.min|default(0) }}" step="{{ field.step|default('0.01') }}"{% endif %}
                 {% if field.required|default(true) %}required{% endif %}>
+              {% if field.name == 'end_date' %}
+                <p class="field-help">Defaults to the start date; change it if the activity spans multiple days.</p>
+              {% endif %}
             {% endif %}
           </div>
         {% endfor %}

@@ -33,7 +33,6 @@ FORM_VALUE_NAMES = (
     "end_date",
     "end_time",
     "estimatedCost",
-    "expected_participant_count",
     "description",
 )
 
@@ -129,11 +128,11 @@ def add_activity(trip_id: int):
         start_time = datetime.fromisoformat(
             f"{form_values['start_date']}T{form_values['start_time']}"
         )
+        end_date = form_values["end_date"] or form_values["start_date"]
         end_time = datetime.fromisoformat(
-            f"{form_values['end_date']}T{form_values['end_time']}"
+            f"{end_date}T{form_values['end_time']}"
         )
         estimated_cost = Decimal(form_values["estimatedCost"])
-        expected_participant_count = int(form_values["expected_participant_count"])
         participant_ids = [int(value) for value in selected_member_ids]
     except (ValueError, InvalidOperation):
         return _render_activity_form(
@@ -141,14 +140,13 @@ def add_activity(trip_id: int):
             trip_members,
             form_values,
             selected_member_ids,
-            "Enter valid dates, times, cost, participant count, and trip members.",
+            "Enter valid dates, times, cost, and trip members.",
             400,
         )
 
     if (
         not estimated_cost.is_finite()
         or estimated_cost < 0
-        or expected_participant_count < 1
         or start_time >= end_time
     ):
         return _render_activity_form(
@@ -156,7 +154,7 @@ def add_activity(trip_id: int):
             trip_members,
             form_values,
             selected_member_ids,
-            "Check the cost, participant count, and activity time range.",
+            "Check the cost and activity time range.",
             400,
         )
 
@@ -171,16 +169,13 @@ def add_activity(trip_id: int):
         )
 
     members_by_id = {member.membershipId: member for member in trip_members}
-    if (
-        len(participant_ids) != expected_participant_count
-        or any(member_id not in members_by_id for member_id in participant_ids)
-    ):
+    if any(member_id not in members_by_id for member_id in participant_ids):
         return _render_activity_form(
             trip_id,
             trip_members,
             form_values,
             selected_member_ids,
-            "Select exactly the expected number of active members from this trip.",
+            "Select only active members of this trip.",
             400,
         )
 

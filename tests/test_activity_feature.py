@@ -30,7 +30,6 @@ class ActivityFeatureTests(unittest.TestCase):
             "end_date": "2030-07-04",
             "end_time": "12:00",
             "estimatedCost": "12.50",
-            "expected_participant_count": "1",
             "participants": ["102"],
         }
         form.update(overrides)
@@ -85,18 +84,16 @@ class ActivityFeatureTests(unittest.TestCase):
             [],
         )
 
-    def test_expected_count_must_match_selected_trip_members(self) -> None:
+    def test_blank_end_date_defaults_to_start_date(self) -> None:
         response = self.client.post(
             "/trips/1/activities/add",
-            data=self.valid_form(expected_participant_count="2"),
+            data=self.valid_form(end_date="", participants=[]),
         )
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Select exactly the expected number", response.data)
-        self.assertEqual(
-            self.app.extensions["activity_repository"].get_activities(1),
-            [],
-        )
+        self.assertEqual(response.status_code, 302)
+        activity = self.app.extensions["activity_repository"].get_activities(1)[0]
+        self.assertEqual(activity.startTime.date(), activity.endTime.date())
+        self.assertEqual(activity.participants, [])
 
 
 if __name__ == "__main__":
