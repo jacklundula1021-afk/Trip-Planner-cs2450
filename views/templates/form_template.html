@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% if trip_id is defined %}
+  {% set show_nav = show_nav|default(true) %}
+  {% set active_tab = active_tab|default("activities") %}
+{% endif %}
+
+{% set activity_fields = fields|default([
+  {"name": "name", "label": "Activity name", "type": "text", "width": "full", "placeholder": "e.g. Visit the waterfront"},
+  {"name": "location", "label": "Location", "type": "location", "width": "full", "placeholder": "Search a place or click the map"},
+  {"name": "start_date", "label": "Start date", "type": "date", "width": "half"},
+  {"name": "start_time", "label": "Start time", "type": "time", "width": "half"},
+  {"name": "end_date", "label": "End date", "type": "date", "width": "half"},
+  {"name": "end_time", "label": "End time", "type": "time", "width": "half"},
+  {"name": "estimatedCost", "label": "Estimated cost", "type": "number", "width": "full", "placeholder": "0.00"},
+  {"name": "expected_participant_count", "label": "Expected number of participants", "type": "number", "width": "full", "placeholder": "e.g. 4", "min": 1, "step": 1},
+  {"name": "description", "label": "Description", "type": "textarea", "width": "full", "placeholder": "Add a few details about this activity"},
+  {"name": "participants", "label": "Participants", "type": "participants", "width": "full"}
+], true) %}
+
+{% if trip_members is defined %}
+  {% set members_for_trip = trip_members %}
+  {% set using_demo_members = false %}
+{% elif trip_id is not defined or trip_id|string == "1" %}
+  {% set members_for_trip = [
+    {"membershipId": 101, "displayName": "Alex Morgan"},
+    {"membershipId": 102, "displayName": "Jamie Chen"},
+    {"membershipId": 103, "displayName": "Taylor Rivera"}
+  ] %}
+  {% set using_demo_members = true %}
+{% else %}
+  {% set members_for_trip = [] %}
+  {% set using_demo_members = false %}
+{% endif %}
+
+{% block title %}{{ form_title|default("Add Activity") }} · Trip Planner{% endblock %}
+
+{% block content %}
+  <section class="form-page">
+    <div class="form-hill-art" aria-hidden="true">
+      <svg viewBox="0 0 430 170" preserveAspectRatio="none">
+        <rect width="430" height="170" fill="#dff5ff"></rect>
+        <path d="M0 104 C70 46 112 133 182 91 C250 48 294 118 352 82 C386 61 410 70 430 85 V170 H0 Z" fill="#b9dd61"></path>
+        <path d="M0 119 C54 69 98 144 159 111 C220 78 271 148 330 105 C373 75 405 91 430 106 V170 H0 Z" fill="#82a900"></path>
+      </svg>
+    </div>
+
+    <div class="form-intro">
+      <span class="eyebrow">MAKE A PLAN TOGETHER</span>
+      <h1 class="form-title">{{ form_title|default("Add Activity") }}</h1>
+      <p class="form-subtitle">Add the details so everyone knows where to be and when.</p>
+    </div>
+
+    <form
+      class="trip-form"
+      method="post"
+      action="{{ form_action|default('#') }}"
+      data-ui-only="{{ 'true' if ui_only|default(true) else 'false' }}"
+      id="add-activity-form">
+      {% if trip_id is defined %}
+        <input type="hidden" name="trip_id" value="{{ trip_id }}">
+      {% endif %}
+
+      <div class="form-field-grid">
+        {% for field in activity_fields %}
+          <div class="form-field{% if field.width|default('full') == 'half' %} form-field-half{% endif %}">
+            {% if field.type|default('text') == 'participants' %}
+              <label class="form-label">{{ field.label|default("Participants") }}</label>
+              <div class="dropdown participant-dropdown">
+                <button
+                  class="form-control participant-dropdown-toggle dropdown-toggle"
+                  type="button"
+                  id="participant-dropdown-toggle"
+                  data-bs-toggle="dropdown"
+                  data-bs-auto-close="outside"
+                  aria-expanded="false">
+                  <span id="participant-toggle-label">Choose trip members</span>
+                </button>
+                <div class="dropdown-menu participant-menu" aria-labelledby="participant-dropdown-toggle">
+                  {% for member in members_for_trip %}
+                    {% if member.user is defined %}
+                      {% set member_display_name = member.user.name|default(member.user.username|default("Trip member")) %}
+                    {% else %}
+                      {% set member_display_name = member.displayName|default("Trip member") %}
+                    {% endif %}
+                    <label class="participant-option">
+                      <input
+                        class="form-check-input participant-checkbox"
+                        type="checkbox"
+                        name="participants"
+                        value="{{ member.membershipId }}"
+                        data-member-name="{{ member_display_name }}">
+                      <span>{{ member_display_name }}</span>
+                    </label>
+                  {% else %}
+                    <p class="participant-empty">No members are available for this trip.</p>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="selected-participants" id="selected-participants" aria-live="polite">
+                <span class="selection-hint">Selected participants will appear here.</span>
+              </div>
+              {% if using_demo_members %}
+                <p class="field-help">Temporary sample members for Demo Trip #1. A trip-specific member list replaces this sample when supplied.</p>
+              {% else %}
+                <p class="field-help">Only members of the selected trip are listed.</p>
+              {% endif %}
+            {% elif field.type|default('text') == 'location' %}
+              <label class="form-label" for="activity-location">{{ field.label|default("Location") }}</label>
+              <div class="location-input-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                  class="form-control trip-input"
+                  id="activity-location"
+                  name="{{ field.name|default('location') }}"
+                  type="search"
+                  value="{{ field.value|default('') }}"
+                  placeholder="{{ field.placeholder|default('Search a place or click the map') }}"
+                  autocomplete="off"
+                  required>
+                <button class="location-search-button" type="button" data-map-search="location-picker-map" aria-label="Search trip locations">
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div
+                id="location-picker-map"
+                class="leaflet-map location-picker-map"
+                data-leaflet-map
+                data-map-mode="pick"
+                data-map-locations='{{ map_locations|default([])|tojson|forceescape }}'
+                role="application"
+                aria-label="Select activity location on an interactive map">
+              </div>
+              <p class="map-status" id="location-picker-map-status" role="status" aria-live="polite">
+                Search known trip locations or click the map to choose a point.
+              </p>
+            {% elif field.type|default('text') == 'textarea' %}
+              <label class="form-label" for="field-{{ field.name }}">{{ field.label }}</label>
+              <textarea
+                class="form-control trip-input trip-textarea"
+                id="field-{{ field.name }}"
+                name="{{ field.name }}"
+                rows="4"
+                placeholder="{{ field.placeholder|default('') }}">{{ field.value|default('') }}</textarea>
+              {% if field.name == 'description' %}
+                <p class="field-help">Description is part of this UI preview only; the UML Activity model has no description attribute.</p>
+              {% endif %}
+            {% else %}
+              <label class="form-label" for="field-{{ field.name }}">{{ field.label }}</label>
+              <input
+                class="form-control trip-input"
+                id="field-{{ field.name }}"
+                name="{{ field.name }}"
+                type="{{ field.type|default('text') }}"
+                value="{{ field.value|default('') }}"
+                placeholder="{{ field.placeholder|default('') }}"
+                {% if field.type|default('') == 'number' %}min="{{ field.min|default(0) }}" step="{{ field.step|default('0.01') }}"{% endif %}
+                {% if field.required|default(true) %}required{% endif %}>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="form-submit-area">
+        <p class="ui-only-note">UI preview only. Activity details and participant selections are not saved yet.</p>
+        <div class="form-submit-status" id="form-submit-status" role="status" aria-live="polite"></div>
+        <button class="form-submit-button" type="submit">
+          <span>{{ submit_label|default("Add Activity") }}</span>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+        <a class="form-cancel-link" href="{% if trip_id is defined %}/trips/{{ trip_id }}/activities{% else %}#{% endif %}">
+          Back to Activities
+        </a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/activities_map.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/trip_form.js') }}"></script>
+{% endblock %}

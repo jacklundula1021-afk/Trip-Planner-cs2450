@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% set active_tab = "activities" %}
+{% set show_nav = show_nav|default(true) %}
+
+{% block title %}Activities · Trip Planner{% endblock %}
+
+{% block head %}
+  <link href="{{ url_for('static', filename='css/trip_planner.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+  {% if map_locations is defined %}
+    {% set locations_for_map = map_locations %}
+  {% elif trip_id is not defined or trip_id|string == "1" %}
+    {% set locations_for_map = [
+      {"name": "Golden Gate Bridge", "location": "Golden Gate Bridge", "latitude": 37.8199, "longitude": -122.4783}
+    ] %}
+  {% else %}
+    {% set locations_for_map = [] %}
+  {% endif %}
+
+  {% if activities is defined %}
+    {% set activities_for_day = activities %}
+  {% elif trip_id is not defined or trip_id|string == "1" %}
+    {% set activities_for_day = [
+      {"name": "Visit Golden Gate Bridge", "location": "Golden Gate Bridge", "startTime": "Nov 24, 7:00 PM", "estimatedCost": "25.00"}
+    ] %}
+  {% else %}
+    {% set activities_for_day = [] %}
+  {% endif %}
+
+  <section class="activities-page">
+    <div class="page-heading-row">
+      <div>
+        <p class="eyebrow">YOUR TRIP</p>
+        <h1 class="page-title">Activities</h1>
+      </div>
+      {% if trip_id is not defined %}
+        <span class="demo-pill">Sample trip</span>
+      {% endif %}
+    </div>
+
+    <section class="activities-map-card" aria-label="Trip activity map">
+      <div class="map-search-overlay">
+        <label class="visually-hidden" for="activities-map-search">Search trip locations</label>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input id="activities-map-search" type="search" placeholder="Search trip locations" autocomplete="off">
+        <button class="map-search-button" type="button" data-map-search="activities-map" aria-label="Search map">
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div
+        id="activities-map"
+        class="leaflet-map activities-map"
+        data-leaflet-map
+        data-map-mode="browse"
+        data-map-locations='{{ locations_for_map|tojson|forceescape }}'
+        role="application"
+        aria-label="Interactive map of trip activities">
+      </div>
+      <p class="map-status" id="activities-map-status" role="status" aria-live="polite">
+        Select a marker or search this trip's saved locations.
+      </p>
+    </section>
+
+    <div class="itinerary-heading">
+      <div>
+        <p class="eyebrow">THE PLAN</p>
+        <h2 class="section-title">Itinerary</h2>
+      </div>
+      <a
+        class="primary-button add-activity-button"
+        href="{% if trip_id is defined %}/trips/{{ trip_id }}/activities/add{% else %}#add-activity-form{% endif %}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <span>Add Activity</span>
+      </a>
+    </div>
+
+    {% if activities_for_day %}
+      <div class="activity-list">
+        {% for activity in activities_for_day %}
+          {% if activity.participantCount is defined %}
+            {% set participant_count = activity.participantCount %}
+          {% elif activity.participants is defined %}
+            {% set participant_count = activity.participants|length %}
+          {% else %}
+            {% set participant_count = 0 %}
+          {% endif %}
+          <article class="activity-card">
+            <div class="activity-card-marker" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></div>
+            <div class="activity-card-main">
+              <h3>{{ activity.name|default("Activity") }}</h3>
+              <p class="activity-location"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ activity.location|default("Location to be decided") }}</p>
+              <div class="activity-card-meta">
+                <span>
+                  <i class="bi bi-clock" aria-hidden="true"></i>
+                  {% if activity.startTime is defined %}{{ activity.startTime }}{% else %}Time not set{% endif %}
+                </span>
+                <span class="activity-cost">
+                  {% if activity.estimatedCost is defined %}${{ activity.estimatedCost }}{% else %}Cost TBD{% endif %}
+                </span>
+                <span class="activity-participant-count" aria-label="{{ participant_count }} participants">
+                  <i class="bi bi-people-fill" aria-hidden="true"></i>{{ participant_count }}
+                </span>
+              </div>
+            </div>
+            <i class="bi bi-chevron-right activity-chevron" aria-hidden="true"></i>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-state-icon"><i class="bi bi-calendar-plus" aria-hidden="true"></i></span>
+        <h3>No activities yet</h3>
+        <p>Add the first activity to start building your trip itinerary.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/activities_map.js') }}"></script>
+{% endblock %}
