@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from app import create_app
 
@@ -25,6 +26,8 @@ class ActivityFeatureTests(unittest.TestCase):
         form: dict[str, str | list[str]] = {
             "name": "Museum visit",
             "location": "City museum",
+            "location_latitude": "37.7749",
+            "location_longitude": "-122.4194",
             "start_date": "2030-07-04",
             "start_time": "10:00",
             "end_date": "2030-07-04",
@@ -53,6 +56,82 @@ class ActivityFeatureTests(unittest.TestCase):
         activities = repository.get_activities(1)
         self.assertEqual(len(activities), 1)
         self.assertEqual(activities[0].participants[0].membershipId, 102)
+        locations = repository.get_activity_locations(1)
+        self.assertEqual(len(locations), 1)
+        self.assertEqual(locations[0]["location"], "City museum")
+        self.assertAlmostEqual(locations[0]["latitude"], 37.7749)
+        self.assertAlmostEqual(locations[0]["longitude"], -122.4194)
+
+    def test_activity_requires_a_selected_place_with_coordinates(self) -> None:
+        response = self.client.post(
+            "/trips/1/activities/add",
+            data=self.valid_form(location_latitude="", location_longitude=""),
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"Choose a named location", response.data)
+        self.assertEqual(
+            self.app.extensions["activity_repository"].get_activities(1),
+            [],
+        )
+
+    def test_add_activity_form_is_connected_to_trip_location_search(self) -> None:
+        response = self.client.get("/trips/1/activities/add")
+        page = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('data-map-search="location-picker-map"', page)
+        self.assertIn(
+            'data-location-search-url="/trips/1/locations/search"',
+            page,
+        )
+        self.assertIn(
+            'data-location-reverse-url="/trips/1/locations/reverse"',
+            page,
+        )
+        self.assertIn(
+            'id="location-picker-map-search-results"',
+            page,
+        )
+
+    @patch("controllers.activity_controller.search_places")
+    def test_place_search_returns_named_results(self, search_places_mock) -> None:
+        search_places_mock.return_value = [
+            {
+                "name": "Golden Gate Bridge",
+                "displayName": "Golden Gate Bridge, San Francisco, California",
+                "latitude": 37.8199,
+                "longitude": -122.4783,
+            }
+        ]
+
+        response = self.client.get(
+            "/trips/1/locations/search?q=Golden%20Gate%20Bridge"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json["results"][0]["name"],
+            "Golden Gate Bridge",
+        )
+        search_places_mock.assert_called_once_with("Golden Gate Bridge")
+
+    @patch("controllers.activity_controller.reverse_geocode")
+    def test_reverse_geocode_returns_a_place_name(self, reverse_geocode_mock) -> None:
+        reverse_geocode_mock.return_value = {
+            "name": "Ferry Building",
+            "displayName": "Ferry Building, San Francisco, California",
+            "latitude": 37.7955,
+            "longitude": -122.3937,
+        }
+
+        response = self.client.get(
+            "/trips/1/locations/reverse?lat=37.7955&lon=-122.3937"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["result"]["name"], "Ferry Building")
+        reverse_geocode_mock.assert_called_once_with(37.7955, -122.3937)
 
     def test_conflicting_activity_is_not_saved(self) -> None:
         self.client.post("/trips/1/activities/add", data=self.valid_form())

@@ -1,10 +1,12 @@
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+import math
 
 from flask import (
     Blueprint,
     abort,
     current_app,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -12,22 +14,16 @@ from flask import (
 )
 
 from models.data.ActivityRepository import ActivityRepository
+from services.geocoding import GeocodingError, reverse_geocode, search_places
 
 
 activity_controller = Blueprint("activity", __name__)
 
-DEMO_LOCATIONS = [
-    {
-        "name": "Golden Gate Bridge",
-        "location": "Golden Gate Bridge",
-        "latitude": 37.8199,
-        "longitude": -122.4783,
-    }
-]
-
 FORM_VALUE_NAMES = (
     "name",
     "location",
+    "location_latitude",
+    "location_longitude",
     "start_date",
     "start_time",
     "end_date",
@@ -73,7 +69,7 @@ def _render_activity_form(
             error_message=error_message,
             ui_only=False,
             trip_members=trip_members,
-            map_locations=DEMO_LOCATIONS,
+            map_locations=_repository().get_activity_locations(trip_id),
         ),
         status_code,
     )
@@ -81,7 +77,8 @@ def _render_activity_form(
 
 @activity_controller.route("/trips/<int:trip_id>/activities")
 def activities(trip_id: int):
-    trip = _repository().get_trip(trip_id)
+    repository = _repository()
+    trip = repository.get_trip(trip_id)
     if trip is None:
         abort(404)
 
@@ -91,9 +88,51 @@ def activities(trip_id: int):
         show_nav=True,
         active_tab="activities",
         activities=trip.activities,
-        map_locations=DEMO_LOCATIONS,
+        map_locations=repository.get_activity_locations(trip_id),
         can_delete_activities=_is_trip_organizer(trip_id),
     )
+
+
+@activity_controller.route("/trips/<int:trip_id>/locations/search")
+def search_trip_locations(trip_id: int):
+    if _repository().get_trip(trip_id) is None:
+        abort(404)
+    query = request.args.get("q", "").strip()
+    if not query or len(query) > 200:
+        return jsonify(error="Enter a location search up to 200 characters."), 400
+
+    try:
+        results = search_places(query)
+    except GeocodingError as error:
+        return jsonify(error=str(error)), 502
+    return jsonify(results=results)
+
+
+@activity_controller.route("/trips/<int:trip_id>/locations/reverse")
+def reverse_trip_location(trip_id: int):
+    if _repository().get_trip(trip_id) is None:
+        abort(404)
+    try:
+        latitude = float(request.args.get("lat", ""))
+        longitude = float(request.args.get("lon", ""))
+    except ValueError:
+        return jsonify(error="Select a valid point on the map."), 400
+
+    if (
+        not math.isfinite(latitude)
+        or not math.isfinite(longitude)
+        or not -90 <= latitude <= 90
+        or not -180 <= longitude <= 180
+    ):
+        return jsonify(error="Select a valid point on the map."), 400
+
+    try:
+        result = reverse_geocode(latitude, longitude)
+    except GeocodingError as error:
+        return jsonify(error=str(error)), 502
+    if result is None:
+        return jsonify(error="No place name could be found for that map point."), 404
+    return jsonify(result=result)
 
 
 @activity_controller.route(
@@ -130,6 +169,8 @@ def add_activity(trip_id: int):
         )
 
     try:
+        latitude = float(form_values["location_latitude"])
+        longitude = float(form_values["location_longitude"])
         start_time = datetime.fromisoformat(
             f"{form_values['start_date']}T{form_values['start_time']}"
         )
@@ -145,7 +186,7 @@ def add_activity(trip_id: int):
             trip_members,
             form_values,
             selected_member_ids,
-            "Enter valid dates, times, cost, and trip members.",
+            "Choose a named location, then enter valid dates, times, cost, and trip members.",
             400,
         )
 
@@ -153,13 +194,17 @@ def add_activity(trip_id: int):
         not estimated_cost.is_finite()
         or estimated_cost < 0
         or start_time >= end_time
+        or not math.isfinite(latitude)
+        or not math.isfinite(longitude)
+        or not -90 <= latitude <= 90
+        or not -180 <= longitude <= 180
     ):
         return _render_activity_form(
             trip_id,
             trip_members,
             form_values,
             selected_member_ids,
-            "Check the cost and activity time range.",
+            "Check the cost, activity time range, and selected location.",
             400,
         )
 
@@ -220,7 +265,12 @@ def add_activity(trip_id: int):
                 400,
             )
 
-    repository.save_activity(trip_id, activity)
+    repository.save_activity_with_location(
+        trip_id,
+        activity,
+        latitude,
+        longitude,
+    )
     return redirect(url_for("activity.activities", trip_id=trip_id))
 
 

@@ -45,10 +45,17 @@
       <div class="map-search-overlay">
         <label class="visually-hidden" for="activities-map-search">Search trip locations</label>
         <i class="bi bi-search" aria-hidden="true"></i>
-        <input id="activities-map-search" type="search" placeholder="Search trip locations" autocomplete="off">
+        <input id="activities-map-search" type="search" placeholder="Search places" autocomplete="off">
         <button class="map-search-button" type="button" data-map-search="activities-map" aria-label="Search map">
           <i class="bi bi-arrow-right" aria-hidden="true"></i>
         </button>
+      </div>
+      <div
+        id="activities-map-search-results"
+        class="map-search-results"
+        role="listbox"
+        aria-label="Location search results"
+        hidden>
       </div>
       <div
         id="activities-map"
@@ -56,11 +63,15 @@
         data-leaflet-map
         data-map-mode="browse"
         data-map-locations='{{ locations_for_map|tojson|forceescape }}'
+        {% if trip_id is defined %}
+          data-location-search-url="{{ url_for('activity.search_trip_locations', trip_id=trip_id) }}"
+          data-location-reverse-url="{{ url_for('activity.reverse_trip_location', trip_id=trip_id) }}"
+        {% endif %}
         role="application"
         aria-label="Interactive map of trip activities">
       </div>
       <p class="map-status" id="activities-map-status" role="status" aria-live="polite">
-        Select a marker or search this trip's saved locations.
+        Select an activity marker or search for a place. Search queries are sent to OpenStreetMap.
       </p>
     </section>
 

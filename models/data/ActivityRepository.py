@@ -70,6 +70,13 @@ class ActivityRepository:
                         REFERENCES trip_members(membership_id),
                     PRIMARY KEY (activity_id, membership_id)
                 );
+
+                CREATE TABLE IF NOT EXISTS activity_locations (
+                    activity_id INTEGER PRIMARY KEY
+                        REFERENCES activities(activity_id) ON DELETE CASCADE,
+                    latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+                    longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180)
+                );
                 """
             )
             connection.execute("INSERT OR IGNORE INTO trips (trip_id) VALUES (1)")
@@ -177,8 +184,29 @@ class ActivityRepository:
         return activities
 
     def save_activity(self, trip_id: int, activity: Activity) -> int:
+        return self._persist_activity(trip_id, activity)
+
+    def save_activity_with_location(
+        self,
+        trip_id: int,
+        activity: Activity,
+        latitude: float,
+        longitude: float,
+    ) -> int:
+        return self._persist_activity(trip_id, activity, latitude, longitude)
+
+    def _persist_activity(
+        self,
+        trip_id: int,
+        activity: Activity,
+        latitude: float | None = None,
+        longitude: float | None = None,
+    ) -> int:
         if activity.startTime is None or activity.endTime is None:
             raise ValueError("An activity must have a start and end time.")
+
+        if (latitude is None) != (longitude is None):
+            raise ValueError("Both location coordinates must be provided.")
 
         with self._connection() as connection:
             cursor = connection.execute(
@@ -209,7 +237,39 @@ class ActivityRepository:
                     for member in activity.participants
                 ],
             )
+            if latitude is not None and longitude is not None:
+                connection.execute(
+                    """
+                    INSERT INTO activity_locations
+                        (activity_id, latitude, longitude)
+                    VALUES (?, ?, ?)
+                    """,
+                    (activity.activityId, latitude, longitude),
+                )
         return activity.activityId
+
+    def get_activity_locations(self, trip_id: int) -> list[dict[str, str | float]]:
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT a.name, a.location, al.latitude, al.longitude
+                FROM activities AS a
+                JOIN activity_locations AS al
+                    ON al.activity_id = a.activity_id
+                WHERE a.trip_id = ? AND a.status <> 'cancelled'
+                ORDER BY a.start_time, a.activity_id
+                """,
+                (trip_id,),
+            ).fetchall()
+        return [
+            {
+                "name": row["name"],
+                "location": row["location"],
+                "latitude": row["latitude"],
+                "longitude": row["longitude"],
+            }
+            for row in rows
+        ]
 
     def update_activity_status(
         self,

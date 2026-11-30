@@ -121,13 +121,30 @@
                   id="activity-location"
                   name="{{ field.name|default('location') }}"
                   type="search"
-                value="{{ form_values.get(field.name|default('location'), field.value|default('')) }}"
+                  value="{{ form_values.get(field.name|default('location'), field.value|default('')) }}"
                   placeholder="{{ field.placeholder|default('Search a place or click the map') }}"
                   autocomplete="off"
                   required>
-                <button class="location-search-button" type="button" data-map-search="location-picker-map" aria-label="Search trip locations">
+                <button class="location-search-button" type="button" data-map-search="location-picker-map" aria-label="Search places">
                   <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </button>
+              </div>
+              <input
+                id="activity-location-latitude"
+                type="hidden"
+                name="location_latitude"
+                value="{{ form_values.get('location_latitude', '') }}">
+              <input
+                id="activity-location-longitude"
+                type="hidden"
+                name="location_longitude"
+                value="{{ form_values.get('location_longitude', '') }}">
+              <div
+                id="location-picker-map-search-results"
+                class="map-search-results location-search-results"
+                role="listbox"
+                aria-label="Location search results"
+                hidden>
               </div>
               <div
                 id="location-picker-map"
@@ -135,11 +152,13 @@
                 data-leaflet-map
                 data-map-mode="pick"
                 data-map-locations='{{ map_locations|default([])|tojson|forceescape }}'
+                data-location-search-url="{{ url_for('activity.search_trip_locations', trip_id=trip_id) }}"
+                data-location-reverse-url="{{ url_for('activity.reverse_trip_location', trip_id=trip_id) }}"
                 role="application"
                 aria-label="Select activity location on an interactive map">
               </div>
               <p class="map-status" id="location-picker-map-status" role="status" aria-live="polite">
-                Search known trip locations or click the map to choose a point.
+                Search for a place or click the map to identify a location. Search queries are sent to OpenStreetMap.
               </p>
             {% elif field.type|default('text') == 'textarea' %}
               <label class="form-label" for="field-{{ field.name }}">{{ field.label }}</label>
