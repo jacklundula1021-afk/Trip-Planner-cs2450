@@ -28,6 +28,15 @@ class ActivityRepository:
             connection.close()
 
     def initialize_schema(self) -> None:
+        # Initialize the database schema for trips, users, trip members, activities, activity participants, and activity locations.
+        """ 
+        trips table(trip_id) , 
+        users table(user_id, name), 
+        trip_members table(membership_id,trip_id, user_id, role, status), 
+        activities table(activity_id, trip_id, name, location, start_time,end_time, estimated_cost, status),
+        activity_participants table(activity_id, membership_id),
+        activity_locations table(activity_id, latitude, longitude)
+        """
         with self._connection() as connection:
             connection.executescript(
                 """
@@ -101,7 +110,15 @@ class ActivityRepository:
                 ],
             )
 
+
+    # ----------------------------------------------------------------
+    # Trip-related methods
+    #-----------------------------------------------------------------
+
+
     def get_trip(self, trip_id: int) -> Trip | None:
+        """Retrieve a trip by its ID."""
+
         with self._connection() as connection:
             trip_row = connection.execute(
                 "SELECT trip_id FROM trips WHERE trip_id = ?",
@@ -113,6 +130,8 @@ class ActivityRepository:
         return Trip(tripId=trip_id, activities=self.get_activities(trip_id))
 
     def get_trip_members(self, trip_id: int) -> list[TripMember]:
+        """Retrieve all active members of a trip."""
+
         with self._connection() as connection:
             rows = connection.execute(
                 """
@@ -126,7 +145,11 @@ class ActivityRepository:
             ).fetchall()
         return [self._trip_member_from_row(row) for row in rows]
 
+    
+
     def get_trip_member(self, trip_id: int, membership_id: int) -> TripMember | None:
+        """Retrieve a specific member of a trip by membership ID."""
+
         with self._connection() as connection:
             row = connection.execute(
                 """
@@ -139,7 +162,11 @@ class ActivityRepository:
             ).fetchone()
         return self._trip_member_from_row(row) if row is not None else None
 
+
+
     def get_activities(self, trip_id: int) -> list[Activity]:
+        """Retrieve all non-cancelled activities for a trip."""
+
         with self._connection() as connection:
             rows = connection.execute(
                 """
@@ -184,7 +211,10 @@ class ActivityRepository:
         return activities
 
     def save_activity(self, trip_id: int, activity: Activity) -> int:
+        """Save a new activity for a trip."""
+
         return self._persist_activity(trip_id, activity)
+    
 
     def save_activity_with_location(
         self,
@@ -193,6 +223,8 @@ class ActivityRepository:
         latitude: float,
         longitude: float,
     ) -> int:
+        """Save a new activity for a trip with location coordinates."""
+
         return self._persist_activity(trip_id, activity, latitude, longitude)
 
     def _persist_activity(
@@ -202,6 +234,8 @@ class ActivityRepository:
         latitude: float | None = None,
         longitude: float | None = None,
     ) -> int:
+
+        
         if activity.startTime is None or activity.endTime is None:
             raise ValueError("An activity must have a start and end time.")
 
@@ -249,6 +283,8 @@ class ActivityRepository:
         return activity.activityId
 
     def get_activity_locations(self, trip_id: int) -> list[dict[str, str | float]]:
+
+        """Retrieve all activity locations for a trip."""
         with self._connection() as connection:
             rows = connection.execute(
                 """
@@ -277,6 +313,10 @@ class ActivityRepository:
         activity_id: int,
         status: str,
     ) -> bool:
+        """
+        Update the status of an activity for a trip. for example, to 'cancelled' or 'completed'
+        return True if the update was successful, False otherwise.
+        """
         with self._connection() as connection:
             cursor = connection.execute(
                 """
@@ -290,6 +330,7 @@ class ActivityRepository:
 
     @staticmethod
     def _trip_member_from_row(row: sqlite3.Row) -> TripMember:
+        """Convert a database row into a TripMember object."""
         user = User(
             userId=row["user_id"],
             username="",
