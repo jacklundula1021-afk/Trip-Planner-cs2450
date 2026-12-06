@@ -8,6 +8,7 @@ from flask import (
     Blueprint,
     abort,
     current_app,
+    g,
     jsonify,
     redirect,
     render_template,
@@ -46,11 +47,8 @@ def _repository() -> ActivityRepository:
 
 
 def _is_trip_organizer(trip_id: int) -> bool:
-    # app.py configures this demo membership ID (101 by default); it is not a login.
-    test_member = _repository().get_trip_member(
-        trip_id,
-        current_app.config["TEST_USER_MEMBERSHIP_ID"],
-    )
+    # Resolve the signed-in demo user to their membership in this particular trip.
+    test_member = _repository().get_member_for_user(trip_id, g.user.userId)
     return (
         test_member is not None
         and test_member.canEditTrip()

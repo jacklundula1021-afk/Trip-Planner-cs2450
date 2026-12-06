@@ -20,9 +20,22 @@
       <button class="header-icon" type="button" aria-label="Notifications">
         <i class="bi bi-bell-fill" aria-hidden="true"></i>
       </button>
-      <button class="header-icon profile-icon" type="button" aria-label="Profile">
-        <i class="bi bi-person-circle" aria-hidden="true"></i>
-      </button>
+      {% if g.user %}
+        <details class="profile-menu">
+          <summary class="header-icon profile-icon" aria-label="Profile menu">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+          </summary>
+          <div class="profile-menu-content">
+            <form method="post" action="{{ url_for('trip.logout') }}">
+              <button type="submit">Sign out</button>
+            </form>
+          </div>
+        </details>
+      {% else %}
+        <span class="header-icon profile-icon" aria-hidden="true">
+          <i class="bi bi-person-circle"></i>
+        </span>
+      {% endif %}
     </header>
 
     <main class="app-content">

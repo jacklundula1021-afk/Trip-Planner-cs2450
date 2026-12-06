@@ -16,6 +16,7 @@ class WalletUiTests(unittest.TestCase):
             }
         )
         self.client = self.app.test_client()
+        self.client.post("/login", data={"username": "alex"})
 
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
@@ -40,6 +41,36 @@ class WalletUiTests(unittest.TestCase):
         response = self.client.get("/trips/999/wallet")
 
         self.assertEqual(response.status_code, 404)
+
+    def test_wallet_shows_only_current_trip_members_after_joining(self) -> None:
+        response = self.client.post(
+            "/trips/create",
+            data={
+                "name": "City break",
+                "destination": "Paris",
+                "start_date": "2030-07-04",
+                "end_date": "2030-07-10",
+                "estimatedCost": "500",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        wallet_url = response.headers["Location"]
+        trip_id = int(wallet_url.split("/")[2])
+        code = self.app.extensions["activity_repository"].get_invitation_code(trip_id)
+
+        page = self.client.get(wallet_url).get_data(as_text=True)
+        self.assertIn("Trip participants", page)
+        self.assertIn("Alex Morgan", page)
+        self.assertNotIn("Jamie Chen", page)
+
+        participant = self.app.test_client()
+        participant.post("/login", data={"username": "jamie"})
+        self.assertEqual(participant.post("/trips/join", data={"code": code}).status_code, 302)
+        for client in (self.client, participant):
+            page = client.get(wallet_url).get_data(as_text=True)
+            self.assertIn("Alex Morgan", page)
+            self.assertIn("Jamie Chen", page)
+            self.assertNotIn("Taylor Rivera", page)
 
 
 if __name__ == "__main__":

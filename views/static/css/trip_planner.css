@@ -80,6 +80,47 @@ body {
   font-size: 1.65rem;
 }
 
+.profile-menu {
+  position: relative;
+}
+
+.profile-menu > .profile-icon {
+  justify-content: center;
+  font-size: 1.65rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.profile-menu > .profile-icon::-webkit-details-marker {
+  display: none;
+}
+
+.profile-menu-content {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 150px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(30 39 52 / 18%);
+}
+
+.profile-menu-content button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--trip-ink);
+  text-align: left;
+}
+
+.profile-menu-content button:hover,
+.profile-menu-content button:focus-visible {
+  background: #fff0ef;
+}
+
 .app-content {
   flex: 1;
   padding: 22px 18px 112px;
@@ -379,6 +420,79 @@ body {
 .wallet-preview-note i {
   flex: 0 0 auto;
   color: var(--trip-coral-dark);
+}
+
+.wallet-participants {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 25px;
+  background: var(--trip-surface);
+  box-shadow: 0 8px 20px rgb(34 40 49 / 7%);
+}
+
+.wallet-participants + .empty-state {
+  margin-top: 16px;
+}
+
+.wallet-participants-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wallet-participants-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.wallet-participants-heading p,
+.wallet-participants-empty {
+  margin: 5px 0 0;
+  color: var(--trip-muted);
+  font-size: 0.75rem;
+}
+
+.wallet-participants-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff0ef;
+  color: var(--trip-coral-dark);
+  font-size: 1.1rem;
+}
+
+.wallet-participants-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallet-participants-list li {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: #fff0ef;
+  color: #943d40;
+  font-size: 0.8rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.wallet-participants-list i {
+  flex: 0 0 auto;
+  color: var(--trip-coral-dark);
+  font-size: 1rem;
 }
 
 .activities-map-card {
@@ -713,6 +827,41 @@ body {
   margin: 0;
   color: var(--trip-muted);
   font-size: 0.83rem;
+}
+
+.invitation-code {
+  overflow-wrap: anywhere;
+}
+
+.trip-card {
+  color: var(--trip-ink);
+  text-decoration: none;
+  transition: box-shadow 140ms ease, transform 140ms ease;
+}
+
+.trip-card:hover,
+.trip-card:focus-visible {
+  color: var(--trip-ink);
+  box-shadow: 0 8px 24px rgb(30 39 52 / 12%);
+  transform: translateY(-2px);
+}
+
+.trip-card:focus-visible {
+  outline: 3px solid var(--trip-coral-dark);
+  outline-offset: 3px;
+}
+
+.trip-card-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: #565d66;
+  font-size: 0.74rem;
+}
+
+.trip-card-dates i {
+  margin-right: 5px;
+  color: var(--trip-coral-dark);
 }
 
 .form-page {

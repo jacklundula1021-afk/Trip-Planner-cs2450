@@ -75,5 +75,30 @@
       <i class="bi bi-info-circle" aria-hidden="true"></i>
       Sample wallet figures for the UI preview; financial data is not connected yet.
     </p>
+    <section class="wallet-participants" aria-labelledby="wallet-participants-title">
+      <div class="wallet-participants-heading">
+        <div>
+          <h2 id="wallet-participants-title">Trip participants</h2>
+          <p>People joining this trip</p>
+        </div>
+        <span class="wallet-participants-icon"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+      </div>
+      {% if participants %}
+        <ul class="wallet-participants-list">
+          {% for participant in participants %}
+            <li><i class="bi bi-person-circle" aria-hidden="true"></i><span>{{ participant.user.name }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="wallet-participants-empty">No participants yet.</p>
+      {% endif %}
+    </section>
+    {% if invitation_code %}
+      <div class="empty-state">
+        <h3>Invite participants</h3>
+        <p>Share this reusable invitation code with people joining your trip:</p>
+        <strong class="invitation-code">{{ invitation_code }}</strong>
+      </div>
+    {% endif %}
   </section>
 {% endblock %}

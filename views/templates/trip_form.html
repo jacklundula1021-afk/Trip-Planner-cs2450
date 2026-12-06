@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · Trip Planner{% endblock %}
+
+{% block content %}
+  <section class="form-page">
+    <div class="form-intro">
+      <span class="eyebrow">TRIP PLANNER</span>
+      <h1 class="form-title">{{ title }}</h1>
+      {% if help_text %}<p class="form-subtitle">{{ help_text }}</p>{% endif %}
+    </div>
+    {% if error %}<div class="alert alert-warning activity-form-error" role="alert">{{ error }}</div>{% endif %}
+    <form class="trip-form" method="post" action="{{ action }}">
+      <div class="form-field-grid">
+        {% for field in fields %}
+          <div class="form-field">
+            <label class="form-label" for="field-{{ field.name }}">{{ field.label }}</label>
+            <input class="form-control trip-input" id="field-{{ field.name }}"
+                   name="{{ field.name }}" type="{{ field.type }}"
+                   value="{{ values.get(field.name, '') }}"
+                   {% if field.maxlength is defined %}maxlength="{{ field.maxlength }}"{% endif %}
+                   {% if field.type == 'number' %}min="0" step="0.01"{% endif %}
+                   required>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="form-submit-area">
+        <button class="form-submit-button" type="submit">{{ title }}</button>
+        {% if g.user %}<a class="form-cancel-link" href="{{ url_for('trip.trips') }}">Back to My Trips</a>{% endif %}
+      </div>
+    </form>
+  </section>
+{% endblock %}

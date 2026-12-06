@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, current_app, render_template
+from flask import Blueprint, abort, current_app, g, render_template
 
 
 wallet_controller = Blueprint("wallet", __name__)
@@ -19,10 +19,18 @@ def wallet(trip_id: int):
     if repository.get_trip(trip_id) is None:
         abort(404)
 
+    member = repository.get_member_for_user(trip_id, g.user.userId)
+    invitation_code = (
+        repository.get_invitation_code(trip_id)
+        if member is not None and member.canEditTrip()
+        else None
+    )
     return render_template(
         "wallet.html",
         trip_id=trip_id,
         show_nav=True,
         active_tab="wallet",
         wallet=WALLET_PREVIEW,
+        invitation_code=invitation_code,
+        participants=repository.get_trip_members(trip_id),
     )

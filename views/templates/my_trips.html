@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}My Trips · Trip Planner{% endblock %}
+
+{% block content %}
+  <section>
+    <div class="page-heading-row">
+      <div><p class="eyebrow">SIGNED IN AS {{ user.username }}</p><h1 class="page-title">My Trips</h1></div>
+    </div>
+    <div class="itinerary-heading">
+      <a class="primary-button add-activity-button" href="{{ url_for('trip.create_trip') }}">Create Trip</a>
+      <a class="primary-button add-activity-button" href="{{ url_for('trip.join_trip') }}">Join Trip</a>
+    </div>
+    <div class="activity-list">
+      {% for trip in trips %}
+        <a class="activity-card trip-card" href="{{ url_for('wallet.wallet', trip_id=trip.trip_id) }}">
+          <span class="activity-card-marker" aria-hidden="true"><i class="bi bi-suitcase-lg-fill"></i></span>
+          <div class="activity-card-main">
+            <h3>{{ trip.name or ('Trip #' ~ trip.trip_id) }}</h3>
+            <p class="activity-location"><i class="bi bi-geo-alt" aria-hidden="true"></i>Location: {{ trip.destination or 'Not set' }}</p>
+            <div class="trip-card-dates">
+              <span><i class="bi bi-calendar3" aria-hidden="true"></i>Start: {% if trip.start_date %}<time datetime="{{ trip.start_date }}">{{ trip.start_date }}</time>{% else %}Not set{% endif %}</span>
+              <span>End: {% if trip.end_date %}<time datetime="{{ trip.end_date }}">{{ trip.end_date }}</time>{% else %}Not set{% endif %}</span>
+            </div>
+          </div>
+          <i class="bi bi-chevron-right activity-chevron" aria-hidden="true"></i>
+        </a>
+      {% else %}
+        <div class="empty-state"><h3>No trips yet</h3><p>Create a trip or join one with an invitation code.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
