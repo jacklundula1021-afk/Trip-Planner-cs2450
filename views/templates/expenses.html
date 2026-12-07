@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Expenses · Trip Planner{% endblock %}
+
+{% block content %}
+<section class="expenses-page">
+  <div class="page-heading-row">
+    <div>
+      <p class="eyebrow">SHARE THE COST</p>
+      <h1 class="page-title">Expenses</h1>
+    </div>
+  </div>
+
+  <section class="expense-form-card">
+    <h2 class="section-title">Add an expense</h2>
+    <p class="field-help">Paid by {{ g.user.name }}. Select everyone sharing this expense, including yourself only if you are sharing it.</p>
+    {% if error %}
+      <div class="alert alert-warning" role="alert">{{ error }}{% if request.method == 'POST' %} Please select the receipt again if needed.{% endif %}</div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="expense-form">
+      <div class="form-field">
+        <label class="form-label" for="expense-description">What was it for?</label>
+        <input class="form-control trip-input" id="expense-description" name="description" maxlength="120" value="{{ values.get('description', '') }}" placeholder="e.g. Dinner" required>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="expense-amount">Amount you paid</label>
+        <input class="form-control trip-input" id="expense-amount" name="amount" type="number" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" value="{{ values.get('amount', '') }}" placeholder="0.00" required>
+      </div>
+      <fieldset class="form-field">
+        <legend class="form-label">Split equally between</legend>
+        <div class="expense-members">
+          {% for member in members %}
+            <label class="expense-member">
+              <input class="form-check-input" type="checkbox" name="beneficiaries" value="{{ member.membershipId }}" {% if member.membershipId|string in selected %}checked{% endif %}>
+              <span>{{ member.user.name }}{% if member.user.userId == g.user.userId %} (you){% endif %}</span>
+            </label>
+          {% endfor %}
+        </div>
+        <p class="field-help">Only selected members share the expense.</p>
+      </fieldset>
+      <div class="form-field">
+        <label class="form-label" for="expense-activity">Link an activity (optional)</label>
+        <select class="form-control trip-input" id="expense-activity" name="activity_id">
+          <option value="">No activity</option>
+          {% for activity in activities %}
+            <option value="{{ activity.activityId }}" {% if activity.activityId|string == values.get('activity_id', '') %}selected{% endif %}>{{ activity.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="expense-receipt">Receipt photo (optional)</label>
+        <input class="form-control" id="expense-receipt" name="receipt" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+        <p class="field-help">PNG, JPEG, GIF, or WebP, up to 5 MB.</p>
+      </div>
+      <button class="form-submit-button" type="submit">Save expense</button>
+    </form>
+  </section>
+
+  <section class="expense-history" aria-labelledby="expense-history-title">
+    <h2 class="section-title" id="expense-history-title">Trip expenses</h2>
+    {% for expense in expenses %}
+      <article class="expense-card">
+        <div class="expense-card-heading">
+          <h3>{{ expense.description }}</h3>
+          <strong>${{ "%.2f"|format(expense.amount) }}</strong>
+        </div>
+        <p>Paid by {{ expense.payer_name }}</p>
+        {% if expense.activity_name %}<p>Activity: {{ expense.activity_name }}</p>{% endif %}
+        <p>Shared by {{ expense.beneficiaries|join(', ') }}</p>
+        <p><strong>${{ "%.2f"|format(expense.share) }} each{% if expense.rounded %} (rounded){% endif %}</strong></p>
+        {% if expense.rounded %}<p class="field-help">Rounded shares may not add up to the total; decide any difference together.</p>{% endif %}
+        {% if expense.has_receipt %}<a href="{{ url_for('expense.receipt', trip_id=trip_id, expense_id=expense.expense_id) }}" target="_blank" rel="noopener">View receipt <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endif %}
+      </article>
+    {% else %}
+      <p class="expense-empty">No expenses yet. Add one above to share it with your trip.</p>
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

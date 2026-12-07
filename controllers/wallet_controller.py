@@ -1,13 +1,11 @@
 import json
-import re
-from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
 from flask import Blueprint, Response, abort, current_app, g, jsonify, render_template, request, url_for
 
+from services.wallet_validation import parse_image as _image, parse_money as _money
 
 wallet_controller = Blueprint("wallet", __name__)
-MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_REQUEST_BYTES = 20 * 1024 * 1024
 MAX_ENTRIES = 100
 
@@ -42,34 +40,6 @@ def _wallet_data(trip_id: int, membership_id: int) -> dict:
         }
         result["tickets" if item["kind"] == "ticket" else "stays"].append(entry)
     return result
-
-
-def _money(value) -> int | None:
-    if value is None or value == "":
-        return None
-    if not isinstance(value, str) or not re.fullmatch(r"\d{1,9}(?:\.\d{1,2})?", value):
-        raise ValueError("Enter a non-negative amount with at most two decimal places.")
-    try:
-        return int(Decimal(value) * 100)
-    except InvalidOperation as error:
-        raise ValueError("Enter a valid amount.") from error
-
-
-def _image(upload) -> tuple[bytes, str]:
-    data = upload.stream.read(MAX_IMAGE_BYTES + 1)
-    if len(data) > MAX_IMAGE_BYTES:
-        raise ValueError("Each image must be no larger than 5 MB.")
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        mime = "image/png"
-    elif data.startswith(b"\xff\xd8\xff"):
-        mime = "image/jpeg"
-    elif data.startswith((b"GIF87a", b"GIF89a")):
-        mime = "image/gif"
-    elif len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
-        mime = "image/webp"
-    else:
-        raise ValueError("Use a PNG, JPEG, GIF, or WebP image.")
-    return data, mime
 
 
 def _parse_wallet() -> tuple[int | None, list[dict], list[dict]]:

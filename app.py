@@ -3,6 +3,7 @@ import os
 from flask import Flask, abort, g, redirect, request, session, url_for
 
 from controllers.activity_controller import activity_controller
+from controllers.expense_controller import expense_controller
 from controllers.trip_controller import trip_controller
 from controllers.wallet_controller import wallet_controller
 from models.data.ActivityRepository import ActivityRepository
@@ -30,6 +31,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     repository.initialize_schema()
     app.extensions["activity_repository"] = repository
     app.register_blueprint(activity_controller)
+    app.register_blueprint(expense_controller)
     app.register_blueprint(trip_controller)
     app.register_blueprint(wallet_controller)
 
