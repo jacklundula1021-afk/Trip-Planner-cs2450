@@ -7,6 +7,7 @@ from contextlib import closing
 from datetime import date
 # Decimal represents money without floating-point rounding surprises.
 from decimal import Decimal
+from unittest.mock import patch
 
 from app import create_app
 
@@ -57,14 +58,14 @@ class TripJourneyTests(unittest.TestCase):
         trip_id = int(response.headers["Location"].split("/")[2])
         # The repository is stored in app.extensions. Returning two values
         # makes a tuple, unpacked as "trip_id, code" in the tests below.
-        repository = self.app.extensions["activity_repository"]
+        repository = self.app.extensions["trip_repository"]
         return trip_id, repository.get_invitation_code(trip_id)
 
     def test_create_trip_persists_details_organizer_and_invitation(self):
         # Assertions compare actual results with expected results.
         # A mismatch fails the test. Tuples compare related fields together.
         trip_id, code = self.create_trip()
-        repository = self.app.extensions["activity_repository"]
+        repository = self.app.extensions["trip_repository"]
         trip = repository.get_trip(trip_id)
         self.assertEqual((trip.name, trip.destination, trip.currency), ("Summer trip", "Paris", "USD"))
         self.assertEqual((trip.startDate, trip.endDate), (date(2030, 7, 4), date(2030, 7, 10)))
@@ -78,9 +79,22 @@ class TripJourneyTests(unittest.TestCase):
 
         # Another app using the same database simulates a restart.
         restarted = create_app({"TESTING": True, "DATABASE": self.path})
-        restored = restarted.extensions["activity_repository"]
+        restored = restarted.extensions["trip_repository"]
         self.assertEqual(restored.get_trip(trip_id).name, "Summer trip")
         self.assertEqual(restored.get_invitation_code(trip_id), code)
+
+    def test_trip_creation_rolls_back_if_invitation_insert_fails(self):
+        repository = self.app.extensions["trip_repository"]
+        invitation = repository.get_invitation_code(1)
+        trips_before = repository.get_user_trips(1)
+        with patch("models.data.TripRepository.secrets.token_urlsafe", return_value=invitation):
+            with self.assertRaises(sqlite3.IntegrityError):
+                self.organizer.post("/trips/create", data={
+                    "name": "Duplicate invitation", "destination": "Paris",
+                    "start_date": "2030-07-04", "end_date": "2030-07-10",
+                    "estimatedCost": "500",
+                })
+        self.assertEqual(repository.get_user_trips(1), trips_before)
 
     def test_my_trips_shows_created_trip_details_in_a_card(self):
         trip_id, code = self.create_trip()
@@ -133,7 +147,7 @@ class TripJourneyTests(unittest.TestCase):
         other = self.app.test_client()
         other.post("/login", data={"username": "new_user"})
         self.assertEqual(other.post("/trips/join", data={"code": code}).status_code, 302)
-        members = self.app.extensions["activity_repository"].get_trip_members(trip_id)
+        members = self.app.extensions["trip_repository"].get_trip_members(trip_id)
         # This list comprehension collects each member's role in order.
         self.assertEqual([member.role for member in members], ["organizer", "participant", "participant"])
         self.assertEqual(members[1].user.username, "jamie")
@@ -208,7 +222,7 @@ class TripJourneyTests(unittest.TestCase):
                             '2030-07-04T11:00:00', '10.00', 'scheduled');
                 """
             )
-        # create_app calls repository.initialize_schema() to add missing columns
+        # create_app initializes the schema to add missing columns
         # and seed the old user's username and invitation. Check that the old
         # activity is still visible through the normal login and activities routes.
         app = create_app({"TESTING": True, "DATABASE": path})
@@ -217,7 +231,7 @@ class TripJourneyTests(unittest.TestCase):
         page = client.get("/trips/1/activities")
         self.assertEqual(page.status_code, 200)
         self.assertIn(b"Existing activity", page.data)
-        self.assertIsNotNone(app.extensions["activity_repository"].get_invitation_code(1))
+        self.assertIsNotNone(app.extensions["trip_repository"].get_invitation_code(1))
 
 
 if __name__ == "__main__":

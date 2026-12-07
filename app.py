@@ -7,6 +7,11 @@ from controllers.expense_controller import expense_controller
 from controllers.trip_controller import trip_controller
 from controllers.wallet_controller import wallet_controller
 from models.data.ActivityRepository import ActivityRepository
+from models.data.ExpenseRepository import ExpenseRepository
+from models.data.SQLiteRepository import Database
+from models.data.TripRepository import TripRepository
+from models.data.UserRepository import UserRepository
+from models.data.WalletRepository import WalletRepository
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -27,9 +32,16 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
 
     os.makedirs(app.instance_path, exist_ok=True)
-    repository = ActivityRepository(app.config["DATABASE"])
-    repository.initialize_schema()
-    app.extensions["activity_repository"] = repository
+    database_path = app.config["DATABASE"]
+    Database(database_path).initialize_schema()
+    activity_repository = ActivityRepository(database_path)
+    trip_repository = TripRepository(database_path, activity_repository)
+    user_repository = UserRepository(database_path)
+    app.extensions["activity_repository"] = activity_repository
+    app.extensions["trip_repository"] = trip_repository
+    app.extensions["user_repository"] = user_repository
+    app.extensions["wallet_repository"] = WalletRepository(database_path)
+    app.extensions["expense_repository"] = ExpenseRepository(database_path)
     app.register_blueprint(activity_controller)
     app.register_blueprint(expense_controller)
     app.register_blueprint(trip_controller)
@@ -38,7 +50,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.before_request
     def load_user_and_check_trip_access():
         user_id = session.get("user_id")
-        g.user = repository.get_user(user_id) if isinstance(user_id, int) else None
+        g.user = user_repository.get_user(user_id) if isinstance(user_id, int) else None
         if g.user is None:
             session.clear()
             if request.endpoint not in ("trip.login", "static", None):
@@ -47,9 +59,9 @@ def create_app(test_config: dict | None = None) -> Flask:
 
         trip_id = (request.view_args or {}).get("trip_id")
         if trip_id is not None:
-            if repository.get_trip(trip_id) is None:
+            if trip_repository.get_trip(trip_id) is None:
                 abort(404)
-            if repository.get_member_for_user(trip_id, g.user.userId) is None:
+            if trip_repository.get_member_for_user(trip_id, g.user.userId) is None:
                 abort(403, description="Join this trip before opening it.")
         return None
 

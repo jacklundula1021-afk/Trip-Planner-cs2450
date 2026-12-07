@@ -48,7 +48,7 @@ def _repository() -> ActivityRepository:
 
 def _is_trip_organizer(trip_id: int) -> bool:
     # Resolve the signed-in demo user to their membership in this particular trip.
-    test_member = _repository().get_member_for_user(trip_id, g.user.userId)
+    test_member = current_app.extensions["trip_repository"].get_member_for_user(trip_id, g.user.userId)
     return (
         test_member is not None
         and test_member.canEditTrip()
@@ -94,7 +94,7 @@ def _render_activity_form(
 @activity_controller.route("/trips/<int:trip_id>/activities")
 def activities(trip_id: int):
     repository = _repository()
-    trip = repository.get_trip(trip_id)
+    trip = current_app.extensions["trip_repository"].get_trip(trip_id)
     if trip is None:
         abort(404)
     # The template uses this flag to show or restrict the add and delete controls.
@@ -114,7 +114,7 @@ def activities(trip_id: int):
 # route for searching locations for a trip
 @activity_controller.route("/trips/<int:trip_id>/locations/search")
 def search_trip_locations(trip_id: int):
-    if _repository().get_trip(trip_id) is None:
+    if current_app.extensions["trip_repository"].get_trip(trip_id) is None:
         abort(404)
     # request.args reads the URL query string, for example ?q=Paris.
     query = request.args.get("q", "").strip()
@@ -133,7 +133,7 @@ def search_trip_locations(trip_id: int):
 # Reverse geocoding turns a selected latitude and longitude into a place name.
 @activity_controller.route("/trips/<int:trip_id>/locations/reverse")
 def reverse_trip_location(trip_id: int):
-    if _repository().get_trip(trip_id) is None:
+    if current_app.extensions["trip_repository"].get_trip(trip_id) is None:
         abort(404)
     try:
         latitude = float(request.args.get("lat", ""))
@@ -166,7 +166,8 @@ def reverse_trip_location(trip_id: int):
 )
 def add_activity(trip_id: int):
     repository = _repository()
-    trip = repository.get_trip(trip_id)
+    trip_repository = current_app.extensions["trip_repository"]
+    trip = trip_repository.get_trip(trip_id)
     if trip is None:
         abort(404)
 
@@ -174,7 +175,7 @@ def add_activity(trip_id: int):
         abort(403, description="Only the trip organizer can modify this trip.")
 
     # GET displays the form; POST continues below to validate and save it.
-    trip_members = repository.get_trip_members(trip_id)
+    trip_members = trip_repository.get_trip_members(trip_id)
     if request.method == "GET":
         return _render_activity_form(trip_id, trip_members)
 
@@ -316,7 +317,7 @@ def add_activity(trip_id: int):
 )
 def delete_activity(trip_id: int, activity_id: int):
     repository = _repository()
-    trip = repository.get_trip(trip_id)
+    trip = current_app.extensions["trip_repository"].get_trip(trip_id)
     if trip is None:
         abort(404)
     if not _is_trip_organizer(trip_id):
