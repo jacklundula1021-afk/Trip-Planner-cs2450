@@ -11,8 +11,7 @@ MAX_REQUEST_BYTES = 6 * 1024 * 1024
 
 
 def _render_page(trip_id: int, values: dict, selected: list[str], error: str | None = None, status: int = 200):
-    repository = current_app.extensions["activity_repository"]
-    expenses = repository.get_expenses(trip_id)
+    expenses = current_app.extensions["expense_repository"].get_expenses(trip_id)
     for expense in expenses:
         count = len(expense["beneficiaries"])
         expense["amount"] = Decimal(expense["amount_cents"]) / 100
@@ -23,8 +22,8 @@ def _render_page(trip_id: int, values: dict, selected: list[str], error: str | N
         trip_id=trip_id,
         show_nav=True,
         active_tab="expenses",
-        members=repository.get_trip_members(trip_id),
-        activities=repository.get_activities(trip_id),
+        members=current_app.extensions["trip_repository"].get_trip_members(trip_id),
+        activities=current_app.extensions["activity_repository"].get_activities(trip_id),
         expenses=expenses,
         values=values,
         selected=selected,
@@ -34,7 +33,7 @@ def _render_page(trip_id: int, values: dict, selected: list[str], error: str | N
 
 @expense_controller.route("/trips/<int:trip_id>/expenses", methods=["GET", "POST"])
 def expenses(trip_id: int):
-    repository = current_app.extensions["activity_repository"]
+    trip_repository = current_app.extensions["trip_repository"]
     if request.method == "GET":
         return _render_page(trip_id, {}, [])
     if request.content_length is not None and request.content_length > MAX_REQUEST_BYTES:
@@ -55,10 +54,10 @@ def expenses(trip_id: int):
             raise ValueError("Select valid trip members and an available activity.") from error
         if not member_ids or len(member_ids) != len(set(member_ids)):
             raise ValueError("Select at least one trip member, without duplicates.")
-        members = {member.membershipId: member for member in repository.get_trip_members(trip_id)}
+        members = {member.membershipId: member for member in trip_repository.get_trip_members(trip_id)}
         if any(member_id not in members for member_id in member_ids):
             raise ValueError("Select only active members of this trip.")
-        payer = repository.get_member_for_user(trip_id, g.user.userId)
+        payer = trip_repository.get_member_for_user(trip_id, g.user.userId)
         if payer is None:
             abort(403)
         expense = Expense(description=values["description"])
@@ -66,7 +65,7 @@ def expenses(trip_id: int):
         receipt = request.files.get("receipt")
         if receipt and receipt.filename:
             expense.attachReceipt(parse_image(receipt))
-        repository.save_expense(trip_id, expense, activity_id)
+        current_app.extensions["expense_repository"].save_expense(trip_id, expense, activity_id)
     except ValueError as error:
         return _render_page(trip_id, values, selected, str(error), 400)
     return redirect(url_for("expense.expenses", trip_id=trip_id))
@@ -74,7 +73,7 @@ def expenses(trip_id: int):
 
 @expense_controller.route("/trips/<int:trip_id>/expenses/<int:expense_id>/receipt")
 def receipt(trip_id: int, expense_id: int):
-    image = current_app.extensions["activity_repository"].get_expense_receipt(trip_id, expense_id)
+    image = current_app.extensions["expense_repository"].get_expense_receipt(trip_id, expense_id)
     if image is None:
         abort(404)
     response = Response(image[0], mimetype=image[1])

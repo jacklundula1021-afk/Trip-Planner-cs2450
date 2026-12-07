@@ -79,7 +79,7 @@ class WalletUiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
 
-        repository = self.app.extensions["activity_repository"]
+        repository = self.app.extensions["wallet_repository"]
         wallet = repository.get_wallet(101)
         self.assertEqual(wallet["budget_cents"], 100000)
         self.assertEqual(wallet["items"][0]["price_cents"], 12050)
@@ -106,7 +106,7 @@ class WalletUiTests(unittest.TestCase):
         self.assertEqual(client.post(
             "/trips/1/wallet/manage", data={"wallet": json.dumps(data)}
         ).status_code, 200)
-        updated = restarted.extensions["activity_repository"].get_wallet(101)
+        updated = restarted.extensions["wallet_repository"].get_wallet(101)
         new_id = updated["items"][0]["item_id"]
         self.assertEqual(client.get(f"/trips/1/wallet/images/{new_id}").data, image)
         self.assertEqual(updated["items"][0]["title"], "Updated flight")
@@ -115,7 +115,7 @@ class WalletUiTests(unittest.TestCase):
         self.assertEqual(client.post(
             "/trips/1/wallet/manage", data={"wallet": json.dumps(data)}
         ).status_code, 200)
-        without_photo = restarted.extensions["activity_repository"].get_wallet(101)
+        without_photo = restarted.extensions["wallet_repository"].get_wallet(101)
         self.assertFalse(without_photo["items"][0]["has_image"])
 
         data["items"] = []
@@ -124,7 +124,7 @@ class WalletUiTests(unittest.TestCase):
             "/trips/1/wallet/manage", data={"wallet": json.dumps(data)}
         ).status_code, 200)
         self.assertEqual(client.get(f"/trips/1/wallet/images/{new_id}").status_code, 404)
-        self.assertEqual(restarted.extensions["activity_repository"].get_wallet(101)["links"], [])
+        self.assertEqual(restarted.extensions["wallet_repository"].get_wallet(101)["links"], [])
 
     def test_invalid_wallet_save_does_not_replace_existing_data(self) -> None:
         good = {"budget": "10.00", "items": [], "links": []}
@@ -141,7 +141,7 @@ class WalletUiTests(unittest.TestCase):
             response = self.client.post("/trips/1/wallet/manage", data={"wallet": json.dumps(value)})
             self.assertEqual(response.status_code, 400)
             self.assertTrue(response.get_json()["error"])
-            self.assertEqual(self.app.extensions["activity_repository"].get_wallet(101)["budget_cents"], 1000)
+            self.assertEqual(self.app.extensions["wallet_repository"].get_wallet(101)["budget_cents"], 1000)
 
         bad_image = {"budget": "1", "items": [{"kind": "ticket", "title": "A", "price": ""}], "links": []}
         response = self.client.post(
@@ -149,7 +149,7 @@ class WalletUiTests(unittest.TestCase):
             data={"wallet": json.dumps(bad_image), "image_0": (io.BytesIO(b"not an image"), "bad.png")},
         )
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(self.app.extensions["activity_repository"].get_wallet(101)["budget_cents"], 1000)
+        self.assertEqual(self.app.extensions["wallet_repository"].get_wallet(101)["budget_cents"], 1000)
 
     def test_nonmember_cannot_save_or_access_wallet_images(self) -> None:
         other = self.app.test_client()
@@ -185,7 +185,7 @@ class WalletUiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         wallet_url = response.headers["Location"]
         trip_id = int(wallet_url.split("/")[2])
-        code = self.app.extensions["activity_repository"].get_invitation_code(trip_id)
+        code = self.app.extensions["trip_repository"].get_invitation_code(trip_id)
 
         page = self.client.get(wallet_url).get_data(as_text=True)
         self.assertIn("Trip participants", page)

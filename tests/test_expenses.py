@@ -15,7 +15,7 @@ class ExpenseTests(unittest.TestCase):
         self.app = create_app({"TESTING": True, "DATABASE": self.database})
         self.client = self.app.test_client()
         self.client.post("/login", data={"username": "alex"})
-        self.repository = self.app.extensions["activity_repository"]
+        self.repository = self.app.extensions["expense_repository"]
 
     def tearDown(self):
         self.directory.cleanup()
@@ -32,7 +32,7 @@ class ExpenseTests(unittest.TestCase):
             "end_date": "2030-07-04", "end_time": "12:00", "estimatedCost": "10",
         })
         self.assertEqual(response.status_code, 302)
-        return self.repository.get_activities(1)[0].activityId
+        return self.app.extensions["activity_repository"].get_activities(1)[0].activityId
 
     def test_save_reload_shared_expense_and_receipt(self):
         activity_id = self.add_activity()
@@ -66,7 +66,7 @@ class ExpenseTests(unittest.TestCase):
         ), follow_redirects=True)
         self.assertIn(b"$3.33 each (rounded)", response.data)
         self.assertIn(b"decide any difference together", response.data)
-        members = self.repository.get_trip_members(1)
+        members = self.app.extensions["trip_repository"].get_trip_members(1)
         expense = Expense("Dinner")
         expense.recordExpense(Decimal("10.00"), members[0], members)
         self.assertEqual(expense.splitEqually(), Decimal("3.33"))
@@ -95,7 +95,7 @@ class ExpenseTests(unittest.TestCase):
         })
         self.assertEqual(created.status_code, 302)
         trip_id = int(created.headers["Location"].split("/")[2])
-        foreign_member = self.repository.get_trip_members(trip_id)[0].membershipId
+        foreign_member = self.app.extensions["trip_repository"].get_trip_members(trip_id)[0].membershipId
         activity_id = self.add_activity()
         response = self.client.post(f"/trips/{trip_id}/expenses", data=self.form(
             beneficiaries=[str(foreign_member)], activity_id=str(activity_id)

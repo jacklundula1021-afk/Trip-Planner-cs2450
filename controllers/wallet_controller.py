@@ -11,7 +11,7 @@ MAX_ENTRIES = 100
 
 
 def _member(trip_id: int):
-    member = current_app.extensions["activity_repository"].get_member_for_user(
+    member = current_app.extensions["trip_repository"].get_member_for_user(
         trip_id, g.user.userId
     )
     if member is None:
@@ -20,7 +20,7 @@ def _member(trip_id: int):
 
 
 def _wallet_data(trip_id: int, membership_id: int) -> dict:
-    wallet = current_app.extensions["activity_repository"].get_wallet(membership_id)
+    wallet = current_app.extensions["wallet_repository"].get_wallet(membership_id)
     result = {
         "budget": wallet["budget_cents"] / 100 if wallet["budget_cents"] is not None else None,
         "tickets": [],
@@ -98,7 +98,7 @@ def _parse_wallet() -> tuple[int | None, list[dict], list[dict]]:
 
 @wallet_controller.route("/trips/<int:trip_id>/wallet")
 def wallet(trip_id: int):
-    repository = current_app.extensions["activity_repository"]
+    repository = current_app.extensions["trip_repository"]
     member = _member(trip_id)
     return render_template(
         "wallet.html",
@@ -119,7 +119,7 @@ def manage_wallet(trip_id: int):
             return jsonify(error="The wallet upload exceeds the 20 MB limit."), 413
         try:
             budget, items, links = _parse_wallet()
-            current_app.extensions["activity_repository"].save_wallet(
+            current_app.extensions["wallet_repository"].save_wallet(
                 member.membershipId, budget, items, links
             )
         except ValueError as error:
@@ -139,7 +139,7 @@ def manage_wallet(trip_id: int):
 @wallet_controller.route("/trips/<int:trip_id>/wallet/images/<int:item_id>")
 def wallet_image(trip_id: int, item_id: int):
     member = _member(trip_id)
-    image = current_app.extensions["activity_repository"].get_wallet_image(member.membershipId, item_id)
+    image = current_app.extensions["wallet_repository"].get_wallet_image(member.membershipId, item_id)
     if image is None:
         abort(404)
     response = Response(image[0], mimetype=image[1])

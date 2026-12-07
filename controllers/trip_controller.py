@@ -48,7 +48,7 @@ def login():
             {"username": username}, "Use 1-32 letters, numbers, or underscores.", 400,
             "No password is required. Anyone can sign in as any username.",
         )
-    repository = current_app.extensions["activity_repository"]
+    repository = current_app.extensions["user_repository"]
     user = repository.find_or_create_user(username)
     session.clear()
     session["user_id"] = user.userId
@@ -63,7 +63,7 @@ def logout():
 
 @trip_controller.route("/trips")
 def trips():
-    repository = current_app.extensions["activity_repository"]
+    repository = current_app.extensions["trip_repository"]
     return render_template(
         "my_trips.html",
         trips=repository.get_user_trips(g.user.userId),
@@ -93,7 +93,7 @@ def create_trip():
                      "The end date must not be before the start date, and the budget cannot be negative.", 400)
 
     trip = g.user.createTrip(values["name"], values["destination"], start, end, cost)
-    repository = current_app.extensions["activity_repository"]
+    repository = current_app.extensions["trip_repository"]
     trip_id = repository.create_trip(trip, g.user)
     return redirect(url_for("wallet.wallet", trip_id=trip_id))
 
@@ -108,7 +108,7 @@ def join_trip():
     if not code or len(code) > 128:
         return _form("Join trip", JOIN_FIELDS, url_for("trip.join_trip"), values,
                      "Enter a valid invitation code.", 400)
-    repository = current_app.extensions["activity_repository"]
+    repository = current_app.extensions["trip_repository"]
     trip = repository.get_trip_by_invitation(code)
     if trip is None:
         return _form("Join trip", JOIN_FIELDS, url_for("trip.join_trip"), values,

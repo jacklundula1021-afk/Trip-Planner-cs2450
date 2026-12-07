@@ -81,7 +81,12 @@ controllers/wallet_controller.py   Personal wallet routes and validation
 models/TripPlanning.py              Trip and Activity domain classes
 models/TripMembership.py            Trip member and permission behavior
 models/TripExpenses.py              Expense domain behavior
-models/data/ActivityRepository.py   SQLite schema and persistence
+models/data/SQLiteRepository.py     Shared SQLite connections and schema initialization
+models/data/ActivityRepository.py   Activity persistence
+models/data/TripRepository.py       Trips, memberships, and invitations
+models/data/UserRepository.py       User persistence
+models/data/WalletRepository.py     Personal wallet persistence
+models/data/ExpenseRepository.py    Shared expense and receipt persistence
 services/geocoding.py               Nominatim search and reverse geocoding
 views/templates/                    Jinja templates
 views/static/                       CSS and browser-side map/form behavior
