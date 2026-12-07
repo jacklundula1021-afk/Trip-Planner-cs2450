@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from models.TripMembership import TripMember
+    from models.User import User
 
 
 class Activity:
@@ -69,6 +70,11 @@ class Trip:
         self.estimatedCost = Decimal(estimatedCost) if estimatedCost is not None else None
         self.currency = currency
         self.activities = activities if activities is not None else []
+
+    def inviteParticipant(self, user: User) -> TripMember:
+        from models.TripMembership import TripMember
+
+        return TripMember(membershipId=0, role="participant", status="active", user=user)
 
     def scheduleActivity(
         self,

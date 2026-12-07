@@ -1,6 +1,6 @@
 # Trip Planner
 
-A mobile-first Flask application for planning activities in a shared trip itinerary. The current implementation focuses on adding, viewing, and cancelling activities, including named map locations and schedule-conflict checks.
+A mobile-first Flask application for planning activities in a shared trip itinerary. Users can sign in to a demo account, create or join trips, and plan activities.
 
 ## Requirements
 
@@ -31,10 +31,13 @@ If PowerShell prevents script activation, run the commands using the virtual env
 python -m flask --app app run --debug
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). The root page redirects to the sample trip's Activities screen. You can also open:
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Sign in with a username to see My Trips. Usernames contain 1-32 letters, numbers, or underscores; signing in with a new username creates a demo user. Usernames are case-insensitive.
 
-- Activities: `http://127.0.0.1:5000/trips/1/activities`
-- Add Activity: `http://127.0.0.1:5000/trips/1/activities/add`
+**Demo only:** there are no passwords, so anyone can sign in as any username. Do not use this as real authentication or expose it to untrusted users. The seeded usernames `alex`, `jamie`, and `taylor` belong to sample trip 1; Alex is its organizer. Open the profile icon and select Sign out to switch users.
+
+On My Trips, choose **Create Trip**, enter the trip details and a USD budget, and submit. The creator becomes the organizer. My Trips displays each trip as a card with its name, location, and dates; select the card to open its Wallet. The Wallet shows the trip's active participants and gives the organizer a reusable invitation code. Share it with another demo user, who can sign in and enter it under **Join Trip**. Participants can view the trip and its activities but cannot add or cancel activities. Trip pages require the signed-in user to be a member.
+
+The app uses a random session signing key by default, so restarting the server signs users out. To keep demo sessions across restarts, set `TRIP_PLANNER_SECRET_KEY` to a private, random value in your environment before starting the server; do not commit it to source control.
 
 The app creates its SQLite database at `instance/trip_planner.sqlite3` by default. To use a different database file, set `TRIP_PLANNER_DATABASE` before starting Flask:
 
@@ -42,6 +45,8 @@ The app creates its SQLite database at `instance/trip_planner.sqlite3` by defaul
 $env:TRIP_PLANNER_DATABASE = "C:\path\to\trip_planner.sqlite3"
 python -m flask --app app run --debug
 ```
+
+Existing databases are upgraded on startup with trip details, usernames, invitations, wallet storage, and expenses while retaining their existing trips and activities. Existing sample members receive the demo usernames above. The previous `TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID` setting is replaced by username sign-in.
 
 ## Current features
 
@@ -53,18 +58,11 @@ python -m flask --app app run --debug
 - View activity participants, estimated costs, and same-day or multi-day time ranges.
 - Cancel an activity as the trip organizer. Cancelled activities are hidden from the itinerary and do not count as schedule conflicts.
 
-Activity descriptions are currently preview-only and are not persisted. Authentication is not implemented; the app uses a temporary server-side demo user for organizer permission checks. The sample trip is trip `1`, with membership `101` as organizer and memberships `102` and `103` as participants.
+Activity descriptions are currently preview-only and are not persisted.
 
-The demo user is the organizer by default. To preview the participant experience, set the membership ID before starting the app:
+Each trip member can manage a personal wallet with a budget, tickets, accommodation, and links. Entering a ticket or accommodation price counts it against that member's wallet budget. Wallet details and photos are stored in SQLite and can be edited or removed later. PNG, JPEG, GIF, and WebP photos are limited to 5 MB each and 20 MB per save. Wallet totals do not yet include activities or shared expenses.
 
-```powershell
-$env:TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID = "102"
-python -m flask --app app run --debug
-```
-
-Restart the app without that environment variable to return to the default organizer.
-
-The Wallet screen is a UI preview with sample budget figures; it is not connected to financial data yet. Expenses and Finance are still visual placeholders.
+On Expenses, any trip member can record an amount they paid, choose who shares it, optionally link a trip activity, and upload a receipt photo (PNG, JPEG, GIF, or WebP, up to 5 MB). Expenses and receipts are visible to active trip members. The payer shares the expense only when selected. The displayed per-person share is rounded to two decimal places; if it does not divide evenly, members decide how to handle the difference. No cents are assigned or settlements recorded. Finance remains a placeholder.
 
 ## Location search and external services
 
@@ -77,13 +75,20 @@ Coordinates are stored in the repository's `activity_locations` table, separate 
 ```text
 app.py                              Flask application factory and startup
 controllers/activity_controller.py Activity routes and HTTP validation
+controllers/expense_controller.py  Shared expense routes and HTTP validation
+controllers/trip_controller.py     Demo sign-in, trip creation, and invitation joining
+controllers/wallet_controller.py   Personal wallet routes and validation
 models/TripPlanning.py              Trip and Activity domain classes
 models/TripMembership.py            Trip member and permission behavior
+models/TripExpenses.py              Expense domain behavior
 models/data/ActivityRepository.py   SQLite schema and persistence
 services/geocoding.py               Nominatim search and reverse geocoding
 views/templates/                    Jinja templates
 views/static/                       CSS and browser-side map/form behavior
 tests/test_activity_feature.py      Activity feature tests
+tests/test_expenses.py              Shared expense feature tests
+tests/test_trip_journey.py          Sign-in, trip, invitation, and migration tests
+tests/test_wallet_ui.py             Wallet persistence and UI tests
 ```
 
 ## Run tests

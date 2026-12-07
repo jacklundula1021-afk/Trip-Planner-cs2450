@@ -17,6 +17,7 @@ class ActivityFeatureTests(unittest.TestCase):
             }
         )
         self.client = self.app.test_client()
+        self.client.post("/login", data={"username": "alex"})
 
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
@@ -160,7 +161,7 @@ class ActivityFeatureTests(unittest.TestCase):
             200,
         )
 
-        self.app.config["TEST_USER_MEMBERSHIP_ID"] = 102
+        self.client.post("/login", data={"username": "jamie"})
 
         activities_page = self.client.get("/trips/1/activities")
         self.assertEqual(activities_page.status_code, 200)
@@ -185,23 +186,9 @@ class ActivityFeatureTests(unittest.TestCase):
             [],
         )
 
-    def test_demo_user_can_be_selected_from_the_environment(self) -> None:
-        with patch.dict(
-            os.environ,
-            {"TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID": "102"},
-        ):
-            app = create_app(
-                {
-                    "TESTING": True,
-                    "DATABASE": os.path.join(
-                        self.temporary_directory.name,
-                        "participant.sqlite3",
-                    ),
-                }
-            )
-
-        self.assertEqual(app.config["TEST_USER_MEMBERSHIP_ID"], 102)
-        response = app.test_client().get("/trips/1/activities")
+    def test_demo_user_can_be_selected_by_username(self) -> None:
+        self.client.post("/login", data={"username": "jamie"})
+        response = self.client.get("/trips/1/activities")
         self.assertIn(b"add-activity-button-denied", response.data)
 
     def test_blank_end_date_defaults_to_start_date(self) -> None:
@@ -241,7 +228,7 @@ class ActivityFeatureTests(unittest.TestCase):
         organizer_page = self.client.get("/trips/1/activities")
         self.assertIn(b"activity-delete-button", organizer_page.data)
 
-        self.app.config["TEST_USER_MEMBERSHIP_ID"] = 102
+        self.client.post("/login", data={"username": "jamie"})
         participant_page = self.client.get("/trips/1/activities")
         self.assertNotIn(b"activity-delete-button", participant_page.data)
         denied_response = self.client.post(delete_url)
@@ -251,7 +238,7 @@ class ActivityFeatureTests(unittest.TestCase):
             1,
         )
 
-        self.app.config["TEST_USER_MEMBERSHIP_ID"] = 101
+        self.client.post("/login", data={"username": "alex"})
         delete_response = self.client.post(delete_url)
         self.assertEqual(delete_response.status_code, 302)
         self.assertEqual(
