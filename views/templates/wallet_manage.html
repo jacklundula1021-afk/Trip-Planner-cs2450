@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Wallet · Trip Planner{% endblock %}
+
+{% block content %}
+  <section class="form-page wallet-manage-page">
+    <div class="form-hill-art" aria-hidden="true">
+      <svg viewBox="0 0 430 170" preserveAspectRatio="none">
+        <rect width="430" height="170" fill="#dff5ff"></rect>
+        <path d="M0 104 C70 46 112 133 182 91 C250 48 294 118 352 82 C386 61 410 70 430 85 V170 H0 Z" fill="#b9dd61"></path>
+        <path d="M0 119 C54 69 98 144 159 111 C220 78 271 148 330 105 C373 75 405 91 430 106 V170 H0 Z" fill="#82a900"></path>
+      </svg>
+    </div>
+
+    <div class="form-intro">
+      <span class="eyebrow">YOUR TRIP · WALLET</span>
+      <h1 class="form-title">Manage wallet</h1>
+      <p class="form-subtitle">Add tickets, accommodation, a spending limit, and useful links.</p>
+    </div>
+
+    <form
+      class="wallet-manage-form wallet-manage-form-page"
+      id="wallet-manage-form"
+      method="post"
+      action="{{ url_for('wallet.manage_wallet', trip_id=trip_id) }}"
+      enctype="multipart/form-data"
+      novalidate
+      data-wallet-url="{{ url_for('wallet.wallet', trip_id=trip_id) }}">
+      <label class="wallet-form-field wallet-budget-limit-field">
+        Wallet budget limit
+        <span class="wallet-input-with-prefix">
+          <span aria-hidden="true">$</span>
+          <input name="budget_limit" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="e.g. 2500.00">
+        </span>
+      </label>
+
+      <fieldset class="wallet-form-section">
+        <legend>Tickets</legend>
+        <p class="wallet-form-hint">Add ticket details and an image if you have one.</p>
+        <div class="wallet-entry-list" data-entry-list="ticket"></div>
+        <button class="wallet-add-entry" type="button" data-wallet-add="ticket">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i> Add a ticket
+        </button>
+      </fieldset>
+
+      <fieldset class="wallet-form-section">
+        <legend>Accommodation</legend>
+        <p class="wallet-form-hint">Add a location and an optional photo.</p>
+        <div class="wallet-entry-list" data-entry-list="stay"></div>
+        <button class="wallet-add-entry" type="button" data-wallet-add="stay">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i> Add accommodation
+        </button>
+      </fieldset>
+
+      <fieldset class="wallet-form-section">
+        <legend>Links</legend>
+        <p class="wallet-form-hint">Add useful links such as bookings, maps, or confirmations.</p>
+        <div class="wallet-entry-list" data-entry-list="link"></div>
+        <button class="wallet-add-entry" type="button" data-wallet-add="link">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i> Add a link
+        </button>
+      </fieldset>
+
+      <p class="wallet-form-error" id="wallet-form-error" role="alert" hidden></p>
+      <div class="form-submit-area">
+        <p class="ui-only-note">Your wallet is private to your trip membership. Photos can be up to 5 MB each (20 MB per save).</p>
+        <p class="form-submit-status" id="wallet-form-status" role="status" aria-live="polite"></p>
+        <button class="form-submit-button" id="wallet-save-submit" type="submit">
+          <span>Save wallet</span>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+        <a class="form-cancel-link" href="{{ url_for('wallet.wallet', trip_id=trip_id) }}">Back to Wallet</a>
+      </div>
+    </form>
+
+    <template data-wallet-entry-template="ticket">
+      <div class="wallet-entry-row" data-wallet-entry="ticket">
+        <div class="wallet-entry-row-heading">
+          <strong>Ticket</strong>
+          <button class="wallet-remove-entry" type="button" data-wallet-remove aria-label="Remove ticket"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+        </div>
+        <label class="wallet-form-field">
+          Ticket name
+          <input data-field="title" type="text" maxlength="80" placeholder="e.g. Flight ticket">
+        </label>
+        <label class="wallet-form-field">
+          Ticket photo (optional)
+          <input data-field="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+        </label>
+        <img class="wallet-upload-preview" data-field="image-preview" alt="Selected ticket photo preview" hidden>
+        <button class="wallet-add-entry" type="button" data-wallet-remove-image hidden>Remove photo</button>
+        <label class="wallet-form-field wallet-price-field">
+          Price to count as an expense
+          <span class="wallet-input-with-prefix">
+            <span aria-hidden="true">$</span>
+            <input data-field="price" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00">
+          </span>
+          <span class="wallet-price-help">Enter a price only if you want it counted as an expense in the total budget you set.</span>
+        </label>
+      </div>
+    </template>
+
+    <template data-wallet-entry-template="stay">
+      <div class="wallet-entry-row" data-wallet-entry="stay">
+        <div class="wallet-entry-row-heading">
+          <strong>Accommodation</strong>
+          <button class="wallet-remove-entry" type="button" data-wallet-remove aria-label="Remove accommodation"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+        </div>
+        <label class="wallet-form-field">
+          Location
+          <input data-field="title" type="text" maxlength="100" placeholder="Hotel or accommodation location">
+        </label>
+        <label class="wallet-form-field">
+          Accommodation photo (optional)
+          <input data-field="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+        </label>
+        <img class="wallet-upload-preview" data-field="image-preview" alt="Selected accommodation photo preview" hidden>
+        <button class="wallet-add-entry" type="button" data-wallet-remove-image hidden>Remove photo</button>
+        <label class="wallet-form-field wallet-price-field">
+          Price to count as an expense
+          <span class="wallet-input-with-prefix">
+            <span aria-hidden="true">$</span>
+            <input data-field="price" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00">
+          </span>
+          <span class="wallet-price-help">Enter a price only if you want it counted as an expense in the total budget you set.</span>
+        </label>
+      </div>
+    </template>
+
+    <template data-wallet-entry-template="link">
+      <div class="wallet-entry-row wallet-link-entry" data-wallet-entry="link">
+        <div class="wallet-entry-row-heading">
+          <strong>Trip link</strong>
+          <button class="wallet-remove-entry" type="button" data-wallet-remove aria-label="Remove link"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+        </div>
+        <label class="wallet-form-field">
+          Link name
+          <input data-field="name" type="text" maxlength="60" placeholder="e.g. Hotel booking">
+        </label>
+        <label class="wallet-form-field">
+          Link URL
+          <input data-field="url" type="url" maxlength="2048" placeholder="https://example.com">
+        </label>
+      </div>
+    </template>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script id="wallet-data" type="application/json">{{ wallet_data|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/wallet_manage.js') }}"></script>
+{% endblock %}

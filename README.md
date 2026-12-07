@@ -46,7 +46,7 @@ $env:TRIP_PLANNER_DATABASE = "C:\path\to\trip_planner.sqlite3"
 python -m flask --app app run --debug
 ```
 
-Existing databases are upgraded on startup with trip details, usernames, and invitation storage while retaining their existing trips and activities. Existing sample members receive the demo usernames above. The previous `TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID` setting is replaced by username sign-in.
+Existing databases are upgraded on startup with trip details, usernames, invitations, and wallet storage while retaining their existing trips and activities. Existing sample members receive the demo usernames above. The previous `TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID` setting is replaced by username sign-in.
 
 ## Current features
 
@@ -60,7 +60,7 @@ Existing databases are upgraded on startup with trip details, usernames, and inv
 
 Activity descriptions are currently preview-only and are not persisted.
 
-The Wallet screen is a UI preview with sample budget figures; it is not connected to financial data yet. Expenses and Finance are still visual placeholders.
+Each trip member can manage a personal wallet with a budget, tickets, accommodation, and links. Entering a ticket or accommodation price counts it against that member's wallet budget. Wallet details and photos are stored in SQLite and can be edited or removed later. PNG, JPEG, GIF, and WebP photos are limited to 5 MB each and 20 MB per save. Wallet totals do not yet include activities or the Expenses and Finance placeholders.
 
 ## Location search and external services
 
@@ -74,6 +74,7 @@ Coordinates are stored in the repository's `activity_locations` table, separate 
 app.py                              Flask application factory and startup
 controllers/activity_controller.py Activity routes and HTTP validation
 controllers/trip_controller.py     Demo sign-in, trip creation, and invitation joining
+controllers/wallet_controller.py   Personal wallet routes and validation
 models/TripPlanning.py              Trip and Activity domain classes
 models/TripMembership.py            Trip member and permission behavior
 models/data/ActivityRepository.py   SQLite schema and persistence
@@ -82,6 +83,7 @@ views/templates/                    Jinja templates
 views/static/                       CSS and browser-side map/form behavior
 tests/test_activity_feature.py      Activity feature tests
 tests/test_trip_journey.py          Sign-in, trip, invitation, and migration tests
+tests/test_wallet_ui.py             Wallet persistence and UI tests
 ```
 
 ## Run tests

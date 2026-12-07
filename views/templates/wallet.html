@@ -14,67 +14,100 @@
 
     <header class="wallet-heading">
       <div>
-        <p class="eyebrow">YOUR TRIP · DEMO OVERVIEW</p>
+        <p class="eyebrow">YOUR TRIP · WALLET OVERVIEW</p>
         <h1 class="page-title">Wallet</h1>
       </div>
       <span class="wallet-currency"><i class="bi bi-currency-dollar" aria-hidden="true"></i> USD</span>
     </header>
 
-    <div class="wallet-grid" aria-label="Trip budget overview">
-      <article class="wallet-card wallet-card-flight">
-        <div class="wallet-card-topline">
-          <span class="wallet-card-label">Flight ticket</span>
-          <span class="wallet-card-icon"><i class="bi bi-airplane-fill" aria-hidden="true"></i></span>
+    <div class="wallet-grid" id="wallet-preview" data-trip-id="{{ trip_id }}" data-user-id="{{ g.user.userId }}" aria-label="Trip wallet overview">
+      <section class="wallet-items-column" aria-labelledby="wallet-items-title">
+        <div class="wallet-section-heading">
+          <div>
+            <h2 id="wallet-items-title">Tickets &amp; stays</h2>
+            <p>Your trip details will appear here.</p>
+          </div>
+          <span class="wallet-items-heading-icon"><i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i></span>
         </div>
-        <p class="wallet-card-amount">${{ wallet.flight_cost }}</p>
-        <p class="wallet-card-detail">Estimated flight cost</p>
-      </article>
+        <div class="wallet-items-list" id="wallet-items-list" aria-live="polite">
+          <div class="wallet-items-empty" id="wallet-empty-state">
+            <i class="bi bi-journal-plus" aria-hidden="true"></i>
+            <p>No tickets or stays yet</p>
+            <span>Use Manage wallet to add your trip details.</span>
+          </div>
+        </div>
+      </section>
 
-      <article class="wallet-card wallet-card-hotel">
-        <div class="wallet-card-topline">
-          <span class="wallet-card-label">Hotel</span>
-          <span class="wallet-card-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span>
+      <aside class="wallet-card wallet-card-remaining" aria-labelledby="wallet-hub-title">
+        <div>
+          <div class="wallet-card-topline">
+            <span class="wallet-card-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
+            <span class="wallet-card-label" id="wallet-hub-title">Wallet hub</span>
+          </div>
+          <p class="wallet-card-detail">Manage your trip wallet or open your digital wallet.</p>
         </div>
-        <p class="wallet-card-amount">${{ wallet.hotel_cost }}</p>
-        <p class="wallet-card-detail">Estimated stay</p>
-      </article>
 
-      <article class="wallet-card wallet-card-remaining">
-        <div class="wallet-card-topline">
-          <span class="wallet-card-icon"><i class="bi bi-piggy-bank-fill" aria-hidden="true"></i></span>
-          <span class="wallet-card-label">Money left</span>
+        <div class="wallet-links-area">
+          <p class="wallet-links-title">Your links</p>
+          <div class="wallet-link-list" id="wallet-links" aria-label="Saved links"></div>
         </div>
-        <p class="wallet-card-amount">${{ wallet.money_left }}</p>
-        <p class="wallet-card-detail">Available in your trip budget</p>
-        <span class="wallet-card-status"><i class="bi bi-arrow-up-right" aria-hidden="true"></i> Remaining</span>
-      </article>
+
+        <div class="wallet-actions">
+          <a class="wallet-action-button" href="{{ url_for('wallet.manage_wallet', trip_id=trip_id) }}">
+            <i class="bi bi-sliders" aria-hidden="true"></i> Manage wallet
+          </a>
+          <a class="wallet-action-link" href="https://wallet.google.com/" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-google" aria-hidden="true"></i> Open Google Wallet
+          </a>
+        </div>
+      </aside>
 
       <article class="wallet-card wallet-card-budget">
         <div class="wallet-budget-heading">
           <div>
             <p class="wallet-card-label">Total budget</p>
-            <p class="wallet-card-amount">${{ wallet.budget }}</p>
+            <p class="wallet-card-amount" id="wallet-budget-amount">Not set</p>
           </div>
           <span class="wallet-budget-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
         </div>
-        <div class="wallet-budget-progress" role="progressbar"
+        <div class="wallet-budget-progress" id="wallet-budget-progress" role="progressbar"
              aria-label="Estimated budget used"
              aria-valuemin="0"
              aria-valuemax="100"
-             aria-valuenow="{{ wallet.spent_percentage }}">
-          <span style="width: {{ wallet.spent_percentage }}%"></span>
+             aria-valuenow="0">
+          <span id="wallet-budget-progress-bar" style="width: 0%"></span>
         </div>
         <div class="wallet-budget-summary">
-          <span>${{ wallet.spent }} estimated spent</span>
-          <span>{{ wallet.spent_percentage }}%</span>
+          <span id="wallet-spent-summary">$0.00 tracked expenses</span>
+          <span id="wallet-spent-percentage">—</span>
         </div>
       </article>
     </div>
 
-    <p class="wallet-preview-note">
+    <dialog class="wallet-image-gallery" id="wallet-image-gallery" aria-labelledby="wallet-image-gallery-title">
+      <div class="wallet-image-gallery-header">
+        <h2 id="wallet-image-gallery-title"></h2>
+        <button class="wallet-image-gallery-close" id="wallet-image-gallery-close" type="button" aria-label="Close photo gallery">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="wallet-image-gallery-stage">
+        <button class="wallet-image-gallery-step" id="wallet-image-gallery-previous" type="button" aria-label="Previous photo" hidden>
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+        <img id="wallet-image-gallery-photo" alt="">
+        <button class="wallet-image-gallery-step" id="wallet-image-gallery-next" type="button" aria-label="Next photo" hidden>
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="wallet-image-gallery-count" id="wallet-image-gallery-count" aria-live="polite"></p>
+    </dialog>
+
+    <p class="wallet-preview-note" id="wallet-preview-note">
       <i class="bi bi-info-circle" aria-hidden="true"></i>
-      Sample wallet figures for the UI preview; financial data is not connected yet.
+      Your wallet details are saved for your membership in this trip.
     </p>
+
     <section class="wallet-participants" aria-labelledby="wallet-participants-title">
       <div class="wallet-participants-heading">
         <div>
@@ -101,4 +134,9 @@
       </div>
     {% endif %}
   </section>
+{% endblock %}
+
+{% block scripts %}
+  <script id="wallet-data" type="application/json">{{ wallet_data|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/wallet_ui.js') }}"></script>
 {% endblock %}
