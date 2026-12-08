@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 
+{% block shell_class %} phone-shell-hero{% endblock %}
+
 {% block title %}My Trips · Trip Planner{% endblock %}
 
 {% block content %}
   <section>
+    <div class="page-hero" aria-hidden="true"></div>
     <div class="page-heading-row">
       <div><p class="eyebrow">SIGNED IN AS {{ user.username }}</p><h1 class="page-title">My Trips</h1></div>
     </div>

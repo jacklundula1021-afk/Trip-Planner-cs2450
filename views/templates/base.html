@@ -11,7 +11,7 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <div class="phone-shell">
+  <div class="phone-shell{% block shell_class %}{% endblock %}">
     <header class="app-header">
       <a class="header-icon" href="{{ back_url|default('/trips') }}" aria-label="Go back">
         <i class="bi bi-arrow-left" aria-hidden="true"></i>

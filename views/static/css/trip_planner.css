@@ -28,6 +28,10 @@
   margin-top: 20px;
 }
 
+.expense-form .form-submit-button {
+  justify-self: center;
+}
+
 .expense-form fieldset {
   min-width: 0;
   margin: 0;
@@ -123,6 +127,13 @@ body {
   border-radius: 40px;
   background: #000;
   color: #fff;
+}
+
+.phone-shell-hero .app-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
 }
 
 .header-icon {
@@ -294,18 +305,19 @@ body {
   padding-bottom: 16px;
 }
 
-.wallet-hero {
-  height: 142px;
-  margin: -22px -18px 20px;
+.page-hero,
+.form-hill-art {
+  height: 154.125px;
   overflow: hidden;
   border-radius: 0 0 26px 26px;
-  background: #dff5ff;
+  background:
+    linear-gradient(180deg, rgb(15 23 42 / 10%), rgb(15 23 42 / 32%)),
+    url("../images/hero.webp") center / cover no-repeat;
+  box-shadow: inset 0 -24px 40px rgb(15 23 42 / 20%), 0 10px 24px rgb(22 28 36 / 16%);
 }
 
-.wallet-hero svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.page-hero {
+  margin: -22px -18px 20px;
 }
 
 .wallet-heading {
@@ -876,6 +888,25 @@ body {
 .wallet-form-field input[type="file"] {
   padding: 7px;
   font-size: 0.68rem;
+}
+
+.wallet-form-field input[type="file"]::file-selector-button,
+.form-control[type="file"]::file-selector-button {
+  margin: 0 10px 0 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.wallet-form-field input[type="file"]::file-selector-button:hover,
+.form-control[type="file"]:not(:disabled):not([readonly])::file-selector-button:hover {
+  background: #262626;
+  color: #fff;
 }
 
 .wallet-input-with-prefix {
@@ -1451,16 +1482,12 @@ body {
   background: #e9edef;
 }
 
-.form-hill-art {
-  height: 158px;
-  overflow: hidden;
-  background: #dff5ff;
+.phone-shell-hero .form-page {
+  margin-top: -22px;
 }
 
-.form-hill-art svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.form-hill-art {
+  height: 163.6875px;
 }
 
 .form-intro {

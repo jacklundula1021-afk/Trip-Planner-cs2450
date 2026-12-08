@@ -1,16 +1,12 @@
 {% extends "base.html" %}
 
+{% block shell_class %} phone-shell-hero{% endblock %}
+
 {% block title %}Wallet · Trip Planner{% endblock %}
 
 {% block content %}
   <section class="wallet-page">
-    <div class="wallet-hero" aria-hidden="true">
-      <svg viewBox="0 0 430 170" preserveAspectRatio="none">
-        <rect width="430" height="170" fill="#dff5ff"></rect>
-        <path d="M0 104 C70 46 112 133 182 91 C250 48 294 118 352 82 C386 61 410 70 430 85 V170 H0 Z" fill="#b9dd61"></path>
-        <path d="M0 119 C54 69 98 144 159 111 C220 78 271 148 330 105 C373 75 405 91 430 106 V170 H0 Z" fill="#82a900"></path>
-      </svg>
-    </div>
+    <div class="page-hero" aria-hidden="true"></div>
 
     <header class="wallet-heading">
       <div>
