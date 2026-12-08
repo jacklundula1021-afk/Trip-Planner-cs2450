@@ -48,6 +48,8 @@ python -m flask --app app run --debug
 
 Existing databases are upgraded on startup with trip details, usernames, invitations, wallet storage, and expenses while retaining their existing trips and activities. Existing sample members receive the demo usernames above. The previous `TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID` setting is replaced by username sign-in.
 
+Images are stored in an `uploads` directory next to the SQLite database (by default `instance/uploads`); the database stores their filenames. Set `TRIP_PLANNER_UPLOADS` to use another directory. Keep uploads private, use a separate directory for each database, and back up the database and uploads together. Stop older app instances before upgrading. Existing databases with embedded images must have those images backed up or removed before upgrading; the app stops rather than silently discarding them. Older databases may retain empty legacy image columns.
+
 ## Current features
 
 - Create an activity with a name, location, start and end times, estimated cost, and selected trip members.
@@ -60,9 +62,9 @@ Existing databases are upgraded on startup with trip details, usernames, invitat
 
 Activity descriptions are currently preview-only and are not persisted.
 
-Each trip member can manage a personal wallet with a budget, tickets, accommodation, and links. Entering a ticket or accommodation price counts it against that member's wallet budget. Wallet details and photos are stored in SQLite and can be edited or removed later. PNG, JPEG, GIF, and WebP photos are limited to 5 MB each and 20 MB per save. Wallet totals do not yet include activities or shared expenses.
+Each trip member can manage a personal wallet with a budget, tickets, accommodation, and links. Entering a ticket or accommodation price counts it against that member's wallet budget. Wallet details are stored in SQLite and photos in the upload directory; both can be edited or removed later. PNG, JPEG, GIF, and WebP photos are limited to 5 MB each and 20 MB per save. Wallet totals do not yet include activities or shared expenses.
 
-On Expenses, any trip member can record an amount they paid, choose who shares it, optionally link a trip activity, and upload a receipt photo (PNG, JPEG, GIF, or WebP, up to 5 MB). Expenses and receipts are visible to active trip members. The payer shares the expense only when selected. The displayed per-person share is rounded to two decimal places; if it does not divide evenly, members decide how to handle the difference. No cents are assigned or settlements recorded. Finance remains a placeholder.
+On Expenses, any trip member can record an amount they paid, choose who shares it, optionally link a trip activity, and upload a receipt photo (PNG, JPEG, GIF, or WebP, up to 5 MB). Expenses and receipts are visible to active trip members, and are preserved when a linked activity is cancelled. The payer shares the expense only when selected. The displayed per-person share is rounded to two decimal places; if it does not divide evenly, members decide how to handle the difference. No cents are assigned or settlements recorded. Finance remains a placeholder.
 
 ## Location search and external services
 
@@ -88,6 +90,7 @@ models/data/UserRepository.py       User persistence
 models/data/WalletRepository.py     Personal wallet persistence
 models/data/ExpenseRepository.py    Shared expense and receipt persistence
 services/geocoding.py               Nominatim search and reverse geocoding
+services/image_storage.py           Filesystem image storage
 views/templates/                    Jinja templates
 views/static/                       CSS and browser-side map/form behavior
 tests/test_activity_feature.py      Activity feature tests

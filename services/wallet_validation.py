@@ -1,3 +1,7 @@
+# Provides shared checks for wallet and expense inputs. Both controllers use
+# parse_image to check a photo's size and file signature before passing its
+# bytes and image type to a repository; for example, an oversized receipt is
+# rejected before it can be saved.
 import re
 from decimal import Decimal, InvalidOperation
 

@@ -1,3 +1,7 @@
+# Represents a user's membership, role, and participation in a trip.
+# Controllers and repositories use TripMember with User and Activity objects;
+# for example, it determines whether an active organizer can edit a trip and
+# lets an active member join an activity.
 from __future__ import annotations
 
 from decimal import Decimal

@@ -1,3 +1,7 @@
+# Handles wallet pages, form submissions, and protected wallet image requests.
+# It validates photos with wallet_validation, passes them to WalletRepository,
+# and provides image URLs to the templates; for example, a member can upload
+# a ticket and later tap its card to see the photo.
 import json
 from urllib.parse import urlsplit
 

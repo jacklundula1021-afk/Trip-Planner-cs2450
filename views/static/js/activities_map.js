@@ -1,3 +1,8 @@
+/*
+ * Connects the activity maps in activities.html and form_template.html to
+ * Leaflet and the activity controller's location endpoints. For example, a
+ * user can search for a museum or click a map point to select its coordinates.
+ */
 (() => {
   if (!window.L) {
     return;

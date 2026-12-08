@@ -1,3 +1,6 @@
+# Tests sign-in, trip creation, invitations, and membership through Flask and
+# the repositories using temporary databases. For example, it checks that a
+# participant can join an organizer's trip and that the trip survives restart.
 import os
 import sqlite3
 import tempfile

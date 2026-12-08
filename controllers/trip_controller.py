@@ -1,3 +1,7 @@
+# Handles demo sign-in, trip creation, invitations, and the trip list.
+# It renders the trip templates and uses the user and trip repositories to
+# persist changes; for example, someone can enter an invitation code to join
+# a trip and open their wallet.
 import re
 from datetime import date
 from decimal import Decimal, InvalidOperation

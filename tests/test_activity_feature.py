@@ -1,3 +1,7 @@
+# Tests activity routes and persistence through the Flask app with a temporary
+# database. For example, it checks that an organizer can save a museum visit
+# with participants and coordinates, and that invalid or conflicting entries
+# are rejected.
 import os
 import tempfile
 import unittest

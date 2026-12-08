@@ -1,3 +1,7 @@
+# Finds or creates users in SQLite and turns their rows into User objects.
+# The trip controller uses it for demo sign-in and app.py uses it to load the
+# current user; for example, signing in again with an existing username
+# retrieves the same user instead of creating a duplicate.
 from models.User import User
 from models.data.SQLiteRepository import SQLiteRepository
 

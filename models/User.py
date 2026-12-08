@@ -1,3 +1,6 @@
+# Represents a user and creates new Trip objects from submitted trip details.
+# UserRepository loads users from SQLite and trip_controller uses this model;
+# for example, a signed-in user can create a trip with dates and a budget.
 from __future__ import annotations
 
 from datetime import date

@@ -1,3 +1,6 @@
+# Tests expense forms and persistence through the Flask app and expense
+# repository. For example, it checks that a receipt can be saved and viewed
+# by trip members and that invalid photo uploads are rejected.
 import io
 import os
 import tempfile

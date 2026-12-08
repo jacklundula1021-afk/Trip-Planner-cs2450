@@ -1,3 +1,7 @@
+# Looks up named places and map coordinates using OpenStreetMap's Nominatim
+# service, with caching and request spacing. The activity controller exposes
+# these results to activities_map.js; for example, a user can search for a
+# museum or select a map point when creating an activity.
 import json
 import math
 import threading

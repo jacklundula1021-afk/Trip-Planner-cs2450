@@ -1,1 +1,4 @@
+# Lists the Flask dependency needed by app.py and the controllers. Install
+# this file with pip before running the app; for example, Flask handles the
+# web routes used to view trips and submit forms.
 Flask>=3.0,<4.0

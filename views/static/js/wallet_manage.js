@@ -1,3 +1,8 @@
+/*
+ * Makes the wallet_manage.html form interactive and submits its data and
+ * photos to the wallet controller. For example, it previews a selected
+ * ticket photo and sends the file when the member saves the wallet.
+ */
 (() => {
   const form = document.getElementById("wallet-manage-form");
   const saveButton = document.getElementById("wallet-save-submit");

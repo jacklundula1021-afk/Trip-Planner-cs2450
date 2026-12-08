@@ -1,3 +1,7 @@
+# Handles the expense page, receipt uploads, and receipt requests. It validates
+# a submitted photo using wallet_validation and passes the expense to
+# ExpenseRepository; for example, a trip member can save a meal receipt and
+# other trip members can open it from the expense list.
 from decimal import Decimal
 
 from flask import Blueprint, Response, abort, current_app, g, redirect, render_template, request, url_for

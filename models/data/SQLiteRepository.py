@@ -1,3 +1,8 @@
+# Provides transactional SQLite connections and initializes or upgrades tables
+# for the repositories created by app.py. For example, it creates tables for
+# trips, activities, wallets, and expenses, including filename columns that
+# let the wallet and expense repositories find uploaded files. Existing embedded
+# images are not migrated; startup reports them rather than discarding them.
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -114,9 +119,7 @@ class Database(SQLiteRepository):
                     kind TEXT NOT NULL CHECK (kind IN ('ticket', 'stay')),
                     title TEXT NOT NULL,
                     price_cents INTEGER CHECK (price_cents >= 0),
-                    image_data BLOB,
-                    image_type TEXT,
-                    CHECK ((image_data IS NULL) = (image_type IS NULL))
+                    image_path TEXT
                 );
 
                 CREATE INDEX IF NOT EXISTS wallet_items_member ON wallet_items (membership_id);
@@ -136,9 +139,7 @@ class Database(SQLiteRepository):
                     description TEXT NOT NULL,
                     amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
                     paid_at TEXT NOT NULL,
-                    receipt_data BLOB,
-                    receipt_type TEXT,
-                    CHECK ((receipt_data IS NULL) = (receipt_type IS NULL))
+                    receipt_path TEXT
                 );
 
                 CREATE TABLE IF NOT EXISTS expense_beneficiaries (
@@ -167,6 +168,19 @@ class Database(SQLiteRepository):
             }
             if "username" not in user_columns:
                 connection.execute("ALTER TABLE users ADD COLUMN username TEXT")
+            for table, blob_column, path_column in (
+                ("wallet_items", "image_data", "image_path"),
+                ("expenses", "receipt_data", "receipt_path"),
+            ):
+                columns = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})")}
+                if blob_column in columns and connection.execute(
+                    f"SELECT 1 FROM {table} WHERE {blob_column} IS NOT NULL LIMIT 1"
+                ).fetchone():
+                    raise RuntimeError(
+                        f"Existing images remain in {table}. Back up and clear those images before upgrading."
+                    )
+                if path_column not in columns:
+                    connection.execute(f"ALTER TABLE {table} ADD COLUMN {path_column} TEXT")
             # COLLATE NOCASE makes username uniqueness case-insensitive.
             connection.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS user_username ON users(username COLLATE NOCASE)"

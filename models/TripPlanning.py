@@ -1,3 +1,7 @@
+# Defines the Trip and Activity objects used to organize an itinerary.
+# Controllers create and update these objects, while repositories load and
+# save them; for example, scheduling a museum visit checks that its time does
+# not overlap another non-cancelled activity.
 from __future__ import annotations
 
 from datetime import date, datetime

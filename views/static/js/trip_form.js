@@ -1,3 +1,9 @@
+/*
+ * Adds interactive behavior to the activity form in form_template.html.
+ * It displays selected participants and defaults the end date to the start
+ * date; for example, an organizer can see who is selected before submitting
+ * the form to the activity controller.
+ */
 (() => {
   const startDateInput = document.querySelector("[name='start_date']");
   const endDateInput = document.querySelector("[name='end_date']");

@@ -1,3 +1,7 @@
+# Handles activity pages, scheduling, cancellation, and location lookup.
+# It connects the activity templates to trip and activity repositories and
+# the geocoding service; for example, an organizer can choose a museum on the
+# map, select participants, and save it to the trip itinerary.
 # Form values arrive as text; these tools convert and validate dates, costs, and coordinates.
 from datetime import datetime
 from decimal import Decimal, InvalidOperation

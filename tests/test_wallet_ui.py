@@ -1,3 +1,6 @@
+# Tests wallet pages and persistence through the Flask app and its wallet
+# repository. For example, it checks that a member can save a ticket photo
+# while another member cannot access that private wallet image.
 import io
 import json
 import os

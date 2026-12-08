@@ -1,3 +1,7 @@
+# Defines an expense and its equal-share calculation for the expense feature.
+# The expense controller attaches a validated receipt to an Expense, then the
+# expense repository saves it; for example, a member can attach a photo when
+# recording a shared meal.
 from __future__ import annotations
 
 from datetime import datetime, timezone

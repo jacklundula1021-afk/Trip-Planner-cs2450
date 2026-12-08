@@ -1,3 +1,7 @@
+# Creates the Flask app and connects its controllers, repositories, database,
+# and shared image storage. For example, when a member uploads a ticket, the
+# wallet repository uses the upload directory configured here to save it; the
+# default directory is uploads next to the SQLite database.
 import os
 
 from flask import Flask, abort, g, redirect, request, session, url_for
@@ -12,6 +16,7 @@ from models.data.SQLiteRepository import Database
 from models.data.TripRepository import TripRepository
 from models.data.UserRepository import UserRepository
 from models.data.WalletRepository import WalletRepository
+from services.image_storage import ImageStorage
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -33,6 +38,12 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     os.makedirs(app.instance_path, exist_ok=True)
     database_path = app.config["DATABASE"]
+    upload_path = app.config.get("UPLOAD_FOLDER") or os.environ.get(
+        "TRIP_PLANNER_UPLOADS",
+        os.path.join(os.path.dirname(os.path.abspath(database_path)), "uploads"),
+    )
+    app.config["UPLOAD_FOLDER"] = upload_path
+    image_storage = ImageStorage(upload_path)
     Database(database_path).initialize_schema()
     activity_repository = ActivityRepository(database_path)
     trip_repository = TripRepository(database_path, activity_repository)
@@ -40,8 +51,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.extensions["activity_repository"] = activity_repository
     app.extensions["trip_repository"] = trip_repository
     app.extensions["user_repository"] = user_repository
-    app.extensions["wallet_repository"] = WalletRepository(database_path)
-    app.extensions["expense_repository"] = ExpenseRepository(database_path)
+    app.extensions["wallet_repository"] = WalletRepository(database_path, image_storage)
+    app.extensions["expense_repository"] = ExpenseRepository(database_path, image_storage)
     app.register_blueprint(activity_controller)
     app.register_blueprint(expense_controller)
     app.register_blueprint(trip_controller)

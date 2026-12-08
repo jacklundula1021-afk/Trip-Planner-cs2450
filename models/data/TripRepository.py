@@ -1,3 +1,7 @@
+# Persists trips, memberships, and invitations and loads trip details.
+# Controllers use this repository for access and trip journeys, while it uses
+# ActivityRepository to populate each trip's itinerary; for example, joining
+# with an invitation creates a membership for the new participant.
 import secrets
 from datetime import date
 from decimal import Decimal

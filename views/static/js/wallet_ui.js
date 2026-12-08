@@ -1,3 +1,8 @@
+/*
+ * Builds the wallet overview and controls the gallery in wallet.html using
+ * data supplied by the wallet controller. For example, tapping a ticket card
+ * loads its protected image URL into the large photo viewer.
+ */
 (() => {
   const wallet = document.getElementById("wallet-preview");
   const previewNote = document.getElementById("wallet-preview-note");

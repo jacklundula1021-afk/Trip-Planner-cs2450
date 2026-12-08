@@ -1,3 +1,7 @@
+# Persists and retrieves activities, their participants, and map coordinates.
+# It uses SQLiteRepository for database connections and membership_mapping to
+# rebuild participant objects; for example, the activity controller saves a
+# museum visit here so it appears in the itinerary after a restart.
 from datetime import datetime
 from decimal import Decimal
 

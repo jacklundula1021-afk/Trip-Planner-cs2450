@@ -1,3 +1,6 @@
+# Keeps local environments, Python caches, and the default instance data out
+# of Git. For example, instance/ contains the local SQLite database and
+# default uploads rather than project source files.
 venv/
 __pycache__/
 instance/

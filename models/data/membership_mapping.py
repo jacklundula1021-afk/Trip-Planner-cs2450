@@ -1,3 +1,7 @@
+# Converts a joined SQLite membership and user row into a TripMember object.
+# TripRepository and ActivityRepository share this mapping so both can work
+# with the same model; for example, an activity's participant list includes
+# the associated user's name and membership role.
 import sqlite3
 
 from models.TripMembership import TripMember
