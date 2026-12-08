@@ -3,11 +3,15 @@
 # with participants and coordinates, and that invalid or conflicting entries
 # are rejected.
 import os
+import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from unittest.mock import patch
 
 from app import create_app
+from models.data.ActivityRepository import ActivityRepository
+from models.data.SQLiteRepository import Database
 
 
 class ActivityFeatureTests(unittest.TestCase):
@@ -66,6 +70,64 @@ class ActivityFeatureTests(unittest.TestCase):
         self.assertEqual(locations[0]["location"], "City museum")
         self.assertAlmostEqual(locations[0]["latitude"], 37.7749)
         self.assertAlmostEqual(locations[0]["longitude"], -122.4194)
+
+    def test_description_is_saved_and_displayed_after_reload(self) -> None:
+        description = "Meet at the entrance\nBring <tickets>"
+        response = self.client.post(
+            "/trips/1/activities/add",
+            data=self.valid_form(description=description),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        repository = ActivityRepository(self.app.config["DATABASE"])
+        self.assertEqual(repository.get_activities(1)[0].description, description)
+        page = self.client.get(response.headers["Location"])
+        self.assertIn(b"Meet at the entrance\nBring &lt;tickets&gt;", page.data)
+        self.assertNotIn(b"preview-only", page.data)
+
+    def test_description_is_optional_and_retained_on_validation_error(self) -> None:
+        response = self.client.post(
+            "/trips/1/activities/add",
+            data=self.valid_form(name="", description="Bring tickets"),
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"Bring tickets</textarea>", response.data)
+
+        response = self.client.post("/trips/1/activities/add", data=self.valid_form())
+        self.assertEqual(response.status_code, 302)
+        activity = self.app.extensions["activity_repository"].get_activities(1)[0]
+        self.assertEqual(activity.description, "")
+        self.assertNotIn(b'class="activity-description"', self.client.get(response.headers["Location"]).data)
+
+    def test_existing_database_is_upgraded_without_losing_activities(self) -> None:
+        database_path = os.path.join(self.temporary_directory.name, "legacy.sqlite3")
+        with closing(sqlite3.connect(database_path)) as connection, connection:
+            connection.execute(
+                """CREATE TABLE activities (
+                    activity_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    trip_id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    location TEXT NOT NULL,
+                    start_time TEXT NOT NULL,
+                    end_time TEXT NOT NULL,
+                    estimated_cost TEXT NOT NULL,
+                    status TEXT NOT NULL
+                )"""
+            )
+            connection.execute(
+                """INSERT INTO activities
+                   (trip_id, name, location, start_time, end_time, estimated_cost, status)
+                   VALUES (1, 'Old visit', 'Museum', '2030-07-04T10:00:00',
+                           '2030-07-04T12:00:00', '12.50', 'scheduled')"""
+            )
+
+        database = Database(database_path)
+        database.initialize_schema()
+        database.initialize_schema()
+        activities = ActivityRepository(database_path).get_activities(1)
+        self.assertEqual(len(activities), 1)
+        self.assertEqual(activities[0].name, "Old visit")
+        self.assertEqual(activities[0].description, "")
 
     def test_activity_requires_a_selected_place_with_coordinates(self) -> None:
         response = self.client.post(

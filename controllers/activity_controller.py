@@ -292,6 +292,7 @@ def add_activity(trip_id: int):
         end_time,
         estimated_cost,
     )
+    activity.description = form_values["description"]
     for member_id in participant_ids:
         if not members_by_id[member_id].joinActivity(activity):
             return _render_activity_form(

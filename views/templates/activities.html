@@ -118,6 +118,9 @@
             <div class="activity-card-main">
               <h3>{{ activity.name|default("Activity") }}</h3>
               <p class="activity-location"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ activity.location|default("Location to be decided") }}</p>
+              {% if activity.description|default('') %}
+                <p class="activity-description">{{ activity.description }}</p>
+              {% endif %}
               <div class="activity-card-meta">
                 <span>
                   <i class="bi bi-clock" aria-hidden="true"></i>

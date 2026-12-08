@@ -46,13 +46,13 @@ $env:TRIP_PLANNER_DATABASE = "C:\path\to\trip_planner.sqlite3"
 python -m flask --app app run --debug
 ```
 
-Existing databases are upgraded on startup with trip details, usernames, invitations, wallet storage, and expenses while retaining their existing trips and activities. Existing sample members receive the demo usernames above. The previous `TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID` setting is replaced by username sign-in.
+Existing databases are upgraded on startup with trip details, usernames, invitations, activity descriptions, wallet storage, and expenses while retaining their existing trips and activities. Existing sample members receive the demo usernames above. The previous `TRIP_PLANNER_TEST_USER_MEMBERSHIP_ID` setting is replaced by username sign-in.
 
 Images are stored in an `uploads` directory next to the SQLite database (by default `instance/uploads`); the database stores their filenames. Set `TRIP_PLANNER_UPLOADS` to use another directory. Keep uploads private, use a separate directory for each database, and back up the database and uploads together. Stop older app instances before upgrading. Existing databases with embedded images must have those images backed up or removed before upgrading; the app stops rather than silently discarding them. Older databases may retain empty legacy image columns.
 
 ## Current features
 
-- Create an activity with a name, location, start and end times, estimated cost, and selected trip members.
+- Create an activity with a name, location, start and end times, estimated cost, optional description, and selected trip members.
 - Leave the end date blank to use the start date, or choose a different date for a multi-day activity.
 - Reject overlapping activities before saving.
 - Search for a place or click the map to identify a named location. Select a search result to pin it.
@@ -60,7 +60,7 @@ Images are stored in an `uploads` directory next to the SQLite database (by defa
 - View activity participants, estimated costs, and same-day or multi-day time ranges.
 - Cancel an activity as the trip organizer. Cancelled activities are hidden from the itinerary and do not count as schedule conflicts.
 
-Activity descriptions are currently preview-only and are not persisted.
+Saved descriptions appear on the itinerary. Existing activities have an empty description after the database upgrade.
 
 Each trip member can manage a personal wallet with a budget, tickets, accommodation, and links. Entering a ticket or accommodation price counts it against that member's wallet budget. Wallet details are stored in SQLite and photos in the upload directory; both can be edited or removed later. PNG, JPEG, GIF, and WebP photos are limited to 5 MB each and 20 MB per save. Wallet totals do not yet include activities or shared expenses.
 

@@ -1363,6 +1363,14 @@ body {
   color: var(--trip-coral-dark);
 }
 
+.activity-description {
+  margin: 0 0 9px;
+  color: var(--trip-muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .activity-card-meta {
   display: flex;
   align-items: center;

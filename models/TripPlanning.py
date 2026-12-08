@@ -24,6 +24,7 @@ class Activity:
         estimatedCost: Decimal = Decimal("0.00"),
         status: str = "scheduled",
         participants: list[TripMember] | None = None,
+        description: str = "",
     ) -> None:
         self.activityId = activityId
         self.name = name
@@ -33,6 +34,7 @@ class Activity:
         self.estimatedCost = Decimal(estimatedCost)
         self.status = status
         self.participants = participants if participants is not None else []
+        self.description = description
 
     def saveActivity(
         self,

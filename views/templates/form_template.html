@@ -164,9 +164,6 @@
                 name="{{ field.name }}"
                 rows="4"
                 placeholder="{{ field.placeholder|default('') }}">{{ form_values.get(field.name, field.value|default('')) }}</textarea>
-              {% if field.name == 'description' %}
-                <p class="field-help">Description is part of this UI preview only; the UML Activity model has no description attribute.</p>
-              {% endif %}
             {% else %}
               <label class="form-label" for="field-{{ field.name }}">{{ field.label }}</label>
               <input
@@ -189,8 +186,6 @@
       <div class="form-submit-area">
         {% if ui_only|default(true) %}
           <p class="ui-only-note">UI preview only. Activity details and participant selections are not saved yet.</p>
-        {% else %}
-          <p class="ui-only-note">Description is preview-only; activity details and selected participants will be saved.</p>
         {% endif %}
         <div class="form-submit-status" id="form-submit-status" role="status" aria-live="polite"></div>
         <button class="form-submit-button" type="submit">

@@ -82,7 +82,8 @@ class Database(SQLiteRepository):
                     start_time TEXT NOT NULL,
                     end_time TEXT NOT NULL,
                     estimated_cost TEXT NOT NULL,
-                    status TEXT NOT NULL
+                    status TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT ''
                 );
 
                 CREATE INDEX IF NOT EXISTS activity_trip_schedule
@@ -168,6 +169,11 @@ class Database(SQLiteRepository):
             }
             if "username" not in user_columns:
                 connection.execute("ALTER TABLE users ADD COLUMN username TEXT")
+            activity_columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(activities)")
+            }
+            if "description" not in activity_columns:
+                connection.execute("ALTER TABLE activities ADD COLUMN description TEXT NOT NULL DEFAULT ''")
             for table, blob_column, path_column in (
                 ("wallet_items", "image_data", "image_path"),
                 ("expenses", "receipt_data", "receipt_path"),

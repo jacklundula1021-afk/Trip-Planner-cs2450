@@ -19,7 +19,7 @@ class ActivityRepository(SQLiteRepository):
             rows = connection.execute(
                 """
                 SELECT activity_id, name, location, start_time, end_time,
-                       estimated_cost, status
+                       estimated_cost, status, description
                 FROM activities
                 WHERE trip_id = ? AND status <> 'cancelled'
                 ORDER BY start_time, activity_id
@@ -58,6 +58,7 @@ class ActivityRepository(SQLiteRepository):
                         estimatedCost=Decimal(row["estimated_cost"]),
                         status=row["status"],
                         participants=participants,
+                        description=row["description"],
                     )
                 )
         return activities
@@ -104,8 +105,8 @@ class ActivityRepository(SQLiteRepository):
                 """
                 INSERT INTO activities
                     (trip_id, name, location, start_time, end_time,
-                     estimated_cost, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                     estimated_cost, status, description)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     trip_id,
@@ -115,6 +116,7 @@ class ActivityRepository(SQLiteRepository):
                     activity.endTime.isoformat(),
                     str(activity.estimatedCost),
                     activity.status,
+                    activity.description,
                 ),
             )
             activity.activityId = cursor.lastrowid
