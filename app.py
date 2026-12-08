@@ -1,7 +1,5 @@
 # Creates the Flask app and connects its controllers, repositories, database,
-# and shared image storage. For example, when a member uploads a ticket, the
-# wallet repository uses the upload directory configured here to save it; the
-# default directory is uploads next to the SQLite database.
+# and shared image storage.
 import os
 
 from flask import Flask, abort, g, redirect, request, session, url_for

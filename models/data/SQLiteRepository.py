@@ -1,5 +1,5 @@
 # Provides transactional SQLite connections and initializes or upgrades tables
-# for the repositories created by app.py. For example, it creates tables for
+# for the repositories created by app.py.Creates tables for
 # trips, activities, wallets, and expenses, including filename columns that
 # let the wallet and expense repositories find uploaded files. Existing embedded
 # images are not migrated; startup reports them rather than discarding them.
