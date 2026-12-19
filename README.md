@@ -104,3 +104,20 @@ tests/test_wallet_ui.py             Wallet persistence and UI tests
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+### Itinerary performance check
+
+The optional NFR-1 browser test uses a temporary database and a local server; it
+does not modify your trips. Install its separate dependency and Chromium, then run:
+
+```powershell
+python -m pip install -r tests\requirements-nfr.txt
+python -m playwright install chromium
+python -m unittest discover -s tests -p nfr_itinerary_performance.py -v
+```
+
+The test loads an itinerary with 100 sample activities 20 times in Chromium with
+browser caching disabled. It prints each time from navigation until all activity
+cards have layout boxes, and fails if any load takes 3 seconds or more. It uses
+a local server and does not wait for map tiles; results depend on the machine,
+network, and availability of external UI resources.
